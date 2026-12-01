@@ -60,7 +60,25 @@ export const GET = async () => {
   }
 
   const entries: Entry[] = [
-    { path: '/', lastmod: newest(indexed), changefreq: 'weekly', priority: '1.0' },
+    {
+      path: '/',
+      lastmod: newest(indexed),
+      changefreq: 'weekly',
+      priority: '1.0',
+      alternates: [
+        { lang: 'en', path: '/' },
+        { lang: 'es', path: '/es/' },
+      ],
+    },
+    {
+      path: '/es/',
+      changefreq: 'monthly',
+      priority: '0.9',
+      alternates: [
+        { lang: 'en', path: '/' },
+        { lang: 'es', path: '/es/' },
+      ],
+    },
     { path: '/about/', changefreq: 'yearly', priority: '0.5' },
   ];
 

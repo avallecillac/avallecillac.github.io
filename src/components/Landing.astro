@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from './PostList.astro';
+import { site, author, business } from '../site';
+import { getPosts } from '../posts';
+import { landing, type LandingLang } from '../landing';
+import { landingGraph } from '../schema';
+
+interface Props {
+  lang: LandingLang;
+}
+
+const c = landing[Astro.props.lang];
+const posts = (await getPosts('tech')).filter((p) => p.data.lang === 'en').slice(0, 2);
+const details = [
+  business.tradeName,
+  business.kvk && `${c.kvk} ${business.kvk}`,
+  business.btwId && `${c.btw} ${business.btwId}`,
+  business.address,
+].filter(Boolean);
+---
+
+<Base
+  title={site.title}
+  description={c.metaDescription}
+  lang={c.lang}
+  schema={landingGraph(c.lang, c.path, c.metaDescription)}
+  alternates={[{ lang: c.lang === 'en' ? 'es' : 'en', path: c.otherPath }]}
+>
+  <p class="landing-top">
+    <span class="availability">{c.availability}</span>
+    <a href={c.otherPath} hreflang={c.lang === 'en' ? 'es' : 'en'} lang={c.lang === 'en' ? 'es' : 'en'}>{c.otherLabel}</a>
+  </p>
+
+  <h1>{c.title}</h1>
+  {c.intro.map((p) => <p class="page-intro">{p}</p>)}
+
+  <section class="landing-section">
+    <h2>{c.experienceHeading}</h2>
+    {
+      c.experience.map((job) => (
+        <article class="job">
+          <h3>{job.role}</h3>
+          <p class="post-meta">{job.where} · {job.period}</p>
+          <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+        </article>
+      ))
+    }
+  </section>
+
+  <section class="landing-section">
+    <h2>{c.projectsHeading}</h2>
+    <ul class="projects">
+      {c.projects.map((p) => <li><strong>{p.name}.</strong> {p.text}</li>)}
+    </ul>
+  </section>
+
+  <section class="landing-section">
+    <h2>{c.humanHeading}</h2>
+    {c.human.map((p) => <p>{p}</p>)}
+  </section>
+
+  <section class="landing-section">
+    <h2>{c.workHeading}</h2>
+    {c.work.map((p) => <p>{p}</p>)}
+  </section>
+
+  <section class="landing-section">
+    <h2>{c.postsHeading}</h2>
+    {c.postsNote && <p class="post-meta">{c.postsNote}</p>}
+    <PostList posts={posts} />
+    <p><a href="/tech/">Tech</a> · <a href="/ficcion/">Ficción</a></p>
+  </section>
+
+  <section class="landing-section">
+    <h2>{c.contactHeading}</h2>
+    <p>{c.contactText}</p>
+    <ul>
+      <li>{c.email}: <a href={`mailto:${author.email}`}>{author.email}</a></li>
+      <li><a href={author.social.linkedin} rel="me">LinkedIn</a></li>
+    </ul>
+  </section>
+
+  <p class="business-line">{details.join(' · ')}</p>
+</Base>

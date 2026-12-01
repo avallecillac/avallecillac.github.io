@@ -32,6 +32,17 @@ export const author = {
   },
 } as const;
 
+/**
+ * Freelance business details, shown once on the landing page. An empty string
+ * hides that field. The address is left empty on purpose.
+ */
+export const business = {
+  tradeName: 'Alejandro Vallecilla',
+  kvk: '93294646',
+  btwId: 'NL005012499B51',
+  address: '',
+};
+
 /** The two writing streams, in nav order. */
 export const streams = [
   {

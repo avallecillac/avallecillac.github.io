@@ -6,7 +6,7 @@
  * format built for machines, what a page is, who wrote it, when, in what
  * language, and what it says. Everything else on a page has to be inferred.
  */
-import { site, author, streamFor } from './site';
+import { site, author, business, streamFor } from './site';
 import { postPath, wordCount, type Post } from './posts';
 
 const abs = (path: string) => new URL(path, site.url).href;
@@ -146,3 +146,37 @@ export const postGraph = (post: Post, ogImageUrl: string) => {
 
   return graph(nodes);
 };
+
+/** Freelance landing page: the business, run by the existing Person. */
+export const landingGraph = (lang: 'en' | 'es', path: string, description: string) =>
+  graph([
+    websiteSchema,
+    personSchema,
+    {
+      '@type': 'ProfessionalService',
+      '@id': abs('/#business'),
+      name: business.tradeName,
+      url: abs('/'),
+      description,
+      founder: { '@id': abs('/#author') },
+      employee: { '@id': abs('/#author') },
+      email: `mailto:${author.email}`,
+      areaServed: 'NL',
+      knowsLanguage: ['en', 'es'],
+      ...(business.btwId && { vatID: business.btwId }),
+      ...(business.kvk && {
+        identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: business.kvk },
+      }),
+      ...(business.address && { address: business.address }),
+      sameAs: [...author.sameAs],
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${abs(path)}#page`,
+      url: abs(path),
+      inLanguage: lang,
+      isPartOf: { '@id': abs('/#website') },
+      about: { '@id': abs('/#business') },
+      mainEntity: { '@id': abs('/#business') },
+    },
+  ]);

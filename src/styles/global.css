@@ -356,3 +356,56 @@ hr {
   border-block-start: 1px solid var(--rule);
   margin-block: 2.5rem;
 }
+
+/* Freelance landing page -------------------------------------------- */
+
+.landing-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-block: 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.availability {
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--bg-soft);
+}
+
+.landing-section {
+  margin-block-start: 2.5rem;
+}
+
+.landing-section h2 {
+  margin-block-start: 0;
+  padding-block-end: 0.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.job h3 {
+  margin-block-end: 0;
+}
+
+.job .post-meta {
+  margin-block: 0.125rem 0.5rem;
+}
+
+.projects {
+  padding-inline-start: 1.25rem;
+}
+
+.projects li + li {
+  margin-block-start: 0.75rem;
+}
+
+.business-line {
+  margin-block-start: 3rem;
+  padding-block-start: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}

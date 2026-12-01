@@ -1,4 +1,4 @@
-import { site, author, streams } from '../site';
+import { site, author, business, streams } from '../site';
 import { getPosts, postPath } from '../posts';
 
 /**
@@ -41,6 +41,14 @@ export const GET = async () => {
     }
     lines.push('');
   }
+
+  lines.push(
+    '## Freelance',
+    '',
+    `- [${author.name}, freelance cloud and platform engineer](${abs('/')}): available from January 2027, Amsterdam area, hybrid or remote. Experience, projects and contact. ${business.kvk ? `KvK ${business.kvk}.` : ''}`.trim(),
+    `- [Versión en español](${abs('/es/')}): the same page in Spanish.`,
+    '',
+  );
 
   lines.push('## Other pages', '', `- [About ${author.name}](${abs('/about/')}): ${author.bio}`, '');
 
