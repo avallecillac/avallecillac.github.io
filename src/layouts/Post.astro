@@ -54,13 +54,14 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
   modifiedTime={updated ?? date}
   section={stream.title}
   tags={tags}
+  wide
 >
-  <article>
-    <nav class="breadcrumbs" aria-label="Breadcrumb">
-      <a href="/">{site.title}</a> <span aria-hidden="true">›</span> <a href={stream.href}>{stream.label}</a>
-    </nav>
-
+  <article class="article">
     <header class="post-header">
+      <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">{site.title}</a> <span aria-hidden="true">›</span> <a href={stream.href}>{stream.label}</a>
+      </nav>
       <h1>{title}</h1>
       <div class="post-meta">
         <span>{t.by} <a href="/about/" rel="author">{author.name}</a></span>
@@ -88,8 +89,10 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
           </p>
         )
       }
+      </div>
     </header>
 
+    <div class="wrap">
     {
       takeaways.length > 0 && (
         <aside class="takeaways" aria-labelledby="takeaways-heading">
@@ -106,19 +109,21 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
     <div class="prose">
       <slot />
     </div>
+    </div>
   </article>
 
   {
     related.length > 0 && (
-      <nav class="related" aria-labelledby="related-heading">
+      <nav class="related w" aria-labelledby="related-heading">
         <h2 id="related-heading">{t.related}</h2>
-        <ul>
+        <ul class="cards">
           {related.map((other) => (
             <li>
-              <a href={postPath(other)} lang={other.data.lang}>
-                {other.data.title}
+              <a class="card-link" href={postPath(other)} lang={other.data.lang}>
+                <h3>{other.data.title}</h3>
+                {other.data.description && <p>{other.data.description}</p>}
+                <span class="more" aria-hidden="true">→</span>
               </a>
-              {other.data.description && <p>{other.data.description}</p>}
             </li>
           ))}
         </ul>

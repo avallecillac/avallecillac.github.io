@@ -13,12 +13,17 @@ const posts = await getPosts('ficcion');
   title={stream.title}
   description={stream.description}
   lang={stream.lang}
+  wide
   schema={streamGraph('ficcion', posts)}
 >
-  <h1>{stream.title}</h1>
-  <p class="page-intro">
-    {stream.description} <a href="/ficcion/rss.xml">RSS</a>
-  </p>
+  <div class="w page-head">
+    <h1>{stream.title}</h1>
+    <p class="page-intro">
+      {stream.description} <a href="/ficcion/rss.xml">RSS</a>
+    </p>
+  </div>
 
-  <PostList posts={posts} empty="Todavía no hay nada publicado por aquí." />
+  <div class="w">
+    <PostList posts={posts} empty="Todavía no hay nada publicado por aquí." />
+  </div>
 </Base>

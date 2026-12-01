@@ -16,21 +16,22 @@ const { posts, showStream = false, empty = 'Nothing here yet.' } = Astro.props;
   posts.length === 0 ? (
     <p class="page-intro">{empty}</p>
   ) : (
-    <ul class="post-list">
+    <ul class="cards">
       {posts.map((post) => (
         <li>
-          <h2>
-            <a href={postPath(post)}>{post.data.title}</a>
-          </h2>
-          <div class="post-meta">
-            <time datetime={post.data.date.toISOString()}>
-              {formatDate(post.data.date, post.data.lang)}
-            </time>
-            {showStream && <span class="tag">{post.collection}</span>}
-            {post.data.lang === 'es' && <span class="tag">es</span>}
-            {import.meta.env.DEV && post.data.draft && <span class="tag">draft</span>}
-          </div>
-          {post.data.description && <p>{post.data.description}</p>}
+          <a class="card-link" href={postPath(post)}>
+            <div class="post-meta">
+              <time datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date, post.data.lang)}
+              </time>
+              {showStream && <span class="tag">{post.collection}</span>}
+              {post.data.lang === 'es' && <span class="tag">es</span>}
+              {import.meta.env.DEV && post.data.draft && <span class="tag">draft</span>}
+            </div>
+            <h2>{post.data.title}</h2>
+            {post.data.description && <p>{post.data.description}</p>}
+            <span class="more" aria-hidden="true">→</span>
+          </a>
         </li>
       ))}
     </ul>

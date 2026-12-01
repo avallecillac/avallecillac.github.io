@@ -28,6 +28,7 @@ const [when, where] = c.availability.split(' · ');
 const cut = c.human[0].indexOf('. ');
 const quote = c.human[0].slice(0, cut + 1);
 const humanRest = [c.human[0].slice(cut + 2), ...c.human.slice(1)];
+const toolCount = c.tooling.reduce((n, t) => n + t.items.split(', ').length, 0);
 const other = c.lang === 'en' ? 'es' : 'en';
 ---
 
@@ -57,7 +58,7 @@ const other = c.lang === 'en' ? 'es' : 'en';
 
   <section class="s w">
     <div class="s-head"><h2>{c.experienceHeading}</h2></div>
-    <ol class="timeline">
+    <ol class="jobs">
       {
         c.experience.map((job) => (
           <li class="job">
@@ -68,10 +69,21 @@ const other = c.lang === 'en' ? 'es' : 'en';
       }
     </ol>
     <details class="tooling">
-      <summary>{c.toolingHeading}</summary>
-      <dl>
-        {c.tooling.map((t) => <><dt>{t.label}</dt><dd>{t.items}</dd></>)}
-      </dl>
+      <summary>
+        <span class="t-title">{c.toolingHeading}</span>
+        <span class="t-count">{toolCount}</span>
+        <span class="t-chev" aria-hidden="true"></span>
+      </summary>
+      <div class="t-groups">
+        {
+          c.tooling.map((t) => (
+            <div class="t-group">
+              <h3>{t.label}</h3>
+              <ul class="chips">{t.items.split(', ').map((item) => <li>{item}</li>)}</ul>
+            </div>
+          ))
+        }
+      </div>
     </details>
   </section>
 

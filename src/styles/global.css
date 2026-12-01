@@ -216,35 +216,84 @@ h3 {
 
 /* Post listings ----------------------------------------------------- */
 
-.post-list {
+.page-head {
+  padding-block: clamp(1.5rem, 4vw, 3rem) 0;
+}
+
+.page-head h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin-block: 0 1rem;
+}
+
+.page-head .page-intro {
+  font-size: 1.1875rem;
+  max-width: 40rem;
+  margin-block: 0 2.5rem;
+}
+
+.cards {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1.25rem;
 }
 
-.post-list li {
+.card-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   background: var(--card);
   border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
   border-radius: var(--radius);
-  padding: 1.25rem 1.5rem;
-}
-
-.post-list li + li {
-  margin-block-start: 1rem;
-}
-
-.post-list h2 {
-  margin: 0 0 0.25rem;
-  font-size: 1.375rem;
-}
-
-.post-list h2 a {
-  color: var(--ink);
+  padding: 1.5rem 1.5rem 3.25rem;
+  color: inherit;
   text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
 }
 
-.post-list h2 a:hover {
-  text-decoration: underline;
+.card-link:hover,
+.card-link:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.card-link h2,
+.card-link h3 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.card-link p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.975rem;
+}
+
+.card-link .more {
+  position: absolute;
+  inset: auto 1.5rem 1.25rem auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  transition: background 0.15s, color 0.15s;
+}
+
+.card-link:hover .more,
+.card-link:focus-visible .more {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
 .post-meta {
@@ -254,11 +303,6 @@ h3 {
   gap: 0.5rem;
   color: var(--ink-soft);
   font-size: 0.875rem;
-}
-
-.post-list p {
-  margin: 0.375rem 0 0;
-  color: var(--ink-soft);
 }
 
 .tag {
@@ -296,9 +340,10 @@ h3 {
 /* Key points: a short, self-contained summary. Doubles as the block an AI
    answer engine is most likely to quote, so it stays near the top. */
 .takeaways {
-  background: var(--bg-soft);
+  background: var(--card);
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: var(--radius);
+  border-inline-start: 3px solid var(--accent);
   padding: 1.25rem 1.5rem;
   margin-block-end: 2rem;
 }
@@ -321,9 +366,9 @@ h3 {
 }
 
 .related {
-  margin-block-start: 3.5rem;
+  margin-block-start: 4rem;
   border-block-start: 1px solid var(--rule);
-  padding-block-start: 1.5rem;
+  padding-block-start: 2rem;
 }
 
 .related h2 {
@@ -334,28 +379,32 @@ h3 {
   color: var(--ink-soft);
 }
 
-.related ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.related li + li {
-  margin-block-start: 1rem;
-}
-
-.related a {
-  font-weight: 600;
-}
-
-.related p {
-  margin: 0.125rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
+.related h2 {
+  margin-block-end: 1rem;
 }
 
 .post-header {
-  margin-block-end: 2rem;
+  background: var(--bg-soft);
+  border-block: 1px solid var(--rule);
+  padding-block: clamp(1.75rem, 5vw, 3.5rem);
+  margin-block-end: 2.5rem;
+}
+
+.post-header h1 {
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin-block-end: 1rem;
+}
+
+.article .prose {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.article .prose h2 {
+  font-size: 1.75rem;
+  margin-block-start: 2.5rem;
 }
 
 .post-header .post-meta {
@@ -553,55 +602,150 @@ hr {
   margin: 0;
 }
 
-.timeline {
+.jobs {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
 }
 
 .job {
-  display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 0.5rem 3rem;
-  padding-block-end: 2rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1.75rem 1.75rem 2rem;
+  border-top: 3px solid var(--accent);
 }
 
 .job h3 {
-  font-size: 1.5rem;
-  margin: 0;
-  letter-spacing: -0.01em;
+  font-size: 1.75rem;
+  margin: 0 0 0.75rem;
+  letter-spacing: -0.015em;
 }
 
 .job p {
   margin: 0;
-  max-width: 44rem;
-  font-size: 1.125rem;
+  max-width: 52rem;
+  font-size: 1.0625rem;
 }
 
 .tooling {
-  margin-top: 1rem;
-  border-top: 1px solid var(--rule);
-  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  background: var(--bg-soft);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  transition: border-color 0.15s;
+}
+
+.tooling:hover,
+.tooling[open] {
+  border-color: var(--accent);
 }
 
 .tooling summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1.75rem;
   cursor: pointer;
-  font: 500 1.25rem var(--font-display);
+  list-style: none;
+  border-radius: var(--radius);
 }
 
-.tooling dl {
+.tooling summary::-webkit-details-marker {
+  display: none;
+}
+
+.tooling summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.t-title {
+  font: 500 1.5rem/1.2 var(--font-display);
+}
+
+.t-count {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  background: var(--card);
+}
+
+.t-chev {
+  margin-left: auto;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--rule);
   display: grid;
-  grid-template-columns: 13rem minmax(0, 1fr);
-  gap: 0.75rem 3rem;
-  margin: 1.25rem 0 0;
+  place-items: center;
+  transition: background 0.15s, border-color 0.15s;
 }
 
-.tooling dt {
+.t-chev::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.tooling summary:hover .t-chev {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tooling summary:hover .t-chev::before {
+  border-color: var(--accent-ink);
+}
+
+.tooling[open] .t-chev::before {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.t-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+  padding: 0.5rem 1.75rem 1.75rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.5rem;
+  margin-inline: 1.75rem;
+  padding-inline: 0;
+}
+
+.t-group h3 {
+  margin: 0 0 0.6rem;
+  font: 600 0.75rem/1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--ink-soft);
 }
 
-.tooling dd {
+.chips {
+  list-style: none;
   margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips li {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .projects {
@@ -756,16 +900,8 @@ hr {
     gap: 1.5rem;
   }
 
-  .job,
-  .tooling dl {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
-
-  .tooling dd {
-    margin-bottom: 0.5rem;
-  }
-
+  .jobs,
+  .t-groups,
   .projects,
   .work,
   .posts,
@@ -785,5 +921,17 @@ hr {
 
   .s-head {
     margin-bottom: 1.75rem;
+  }
+
+  .job {
+    padding: 1.25rem;
+  }
+
+  .tooling summary {
+    padding: 1rem 1.25rem;
+  }
+
+  .t-groups {
+    margin-inline: 1.25rem;
   }
 }
