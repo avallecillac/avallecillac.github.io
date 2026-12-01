@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import PostList from './PostList.astro';
-import { site, author, business } from '../site';
-import { getPosts } from '../posts';
+import { site, author, business, formatDate } from '../site';
+import { getPosts, postPath } from '../posts';
 import { landing, type LandingLang } from '../landing';
 import { landingGraph } from '../schema';
 
@@ -18,6 +17,18 @@ const details = [
   business.btwId && `${c.btw} ${business.btwId}`,
   business.address,
 ].filter(Boolean);
+
+// Headline splits at its first comma so the second half can carry the accent colour.
+const comma = c.title.indexOf(', ');
+const titleLead = comma < 0 ? c.title : c.title.slice(0, comma + 1);
+const titleTail = comma < 0 ? '' : c.title.slice(comma + 2);
+const [when, where] = c.availability.split(' · ');
+
+// The first sentence of the Beyond the CV text is pulled out as the quote.
+const cut = c.human[0].indexOf('. ');
+const quote = c.human[0].slice(0, cut + 1);
+const humanRest = [c.human[0].slice(cut + 2), ...c.human.slice(1)];
+const other = c.lang === 'en' ? 'es' : 'en';
 ---
 
 <Base
@@ -25,61 +36,93 @@ const details = [
   description={c.metaDescription}
   lang={c.lang}
   schema={landingGraph(c.lang, c.path, c.metaDescription)}
-  alternates={[{ lang: c.lang === 'en' ? 'es' : 'en', path: c.otherPath }]}
+  alternates={[{ lang: other, path: c.otherPath }]}
+  wide
 >
-  <p class="landing-top">
-    <span class="availability">{c.availability}</span>
-    <a href={c.otherPath} hreflang={c.lang === 'en' ? 'es' : 'en'} lang={c.lang === 'en' ? 'es' : 'en'}>{c.otherLabel}</a>
-  </p>
+  <div class="w hero">
+    <div class="head">
+      <p class="eyebrow">{c.ui.label}</p>
+      <h1>{titleLead} {titleTail && <em>{titleTail}</em>}</h1>
+    </div>
+    <div class="intro">{c.intro.map((p) => <p>{p}</p>)}</div>
+    <aside class="side">
+      <p class="k">{c.ui.available}</p>
+      <p class="v">{when}</p>
+      <p class="v2">{where}</p>
+      <a class="btn" href={`mailto:${author.email}`}>{c.ui.write}</a>
+      <a class="btn ghost" href={author.social.linkedin} rel="me">LinkedIn</a>
+      <a class="lang-link" href={c.otherPath} hreflang={other} lang={other}>{c.otherLabel}</a>
+    </aside>
+  </div>
 
-  <h1>{c.title}</h1>
-  {c.intro.map((p) => <p class="page-intro">{p}</p>)}
-
-  <section class="landing-section">
-    <h2>{c.experienceHeading}</h2>
-    {
-      c.experience.map((job) => (
-        <article class="job">
-          <h3>{job.role}</h3>
-          <p class="post-meta">{job.where} · {job.period}</p>
-          <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
-        </article>
-      ))
-    }
+  <section class="s w">
+    <div class="s-head"><span class="n">01</span><h2>{c.experienceHeading}</h2></div>
+    <ol class="timeline">
+      {
+        c.experience.map((job) => (
+          <li class="job">
+            <div class="when">{job.period}</div>
+            <div>
+              <h3>{job.role}</h3>
+              <p class="where">{job.where}</p>
+              <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
   </section>
 
-  <section class="landing-section">
-    <h2>{c.projectsHeading}</h2>
+  <section class="s w">
+    <div class="s-head"><span class="n">02</span><h2>{c.projectsHeading}</h2></div>
     <ul class="projects">
-      {c.projects.map((p) => <li><strong>{p.name}.</strong> {p.text}</li>)}
+      {
+        c.projects.map((p, i) => (
+          <li><span class="num">{String(i + 1).padStart(2, '0')}</span><h3>{p.name}</h3><p>{p.text}</p></li>
+        ))
+      }
     </ul>
   </section>
 
-  <section class="landing-section">
-    <h2>{c.humanHeading}</h2>
-    {c.human.map((p) => <p>{p}</p>)}
+  <div class="band">
+    <section class="s w">
+      <div class="s-head"><span class="n">03</span><h2>{c.humanHeading}</h2></div>
+      <div class="beyond">
+        <p class="quote">{quote}</p>
+        <div class="rest">{humanRest.map((p) => <p>{p}</p>)}</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="s w">
+    <div class="s-head"><span class="n">04</span><h2>{c.workHeading}</h2></div>
+    <div class="work">{c.work.map((p) => <p>{p}</p>)}</div>
   </section>
 
-  <section class="landing-section">
-    <h2>{c.workHeading}</h2>
-    {c.work.map((p) => <p>{p}</p>)}
+  <section class="s w">
+    <div class="s-head"><span class="n">05</span><h2>{c.postsHeading}</h2></div>
+    <div class="posts">
+      {
+        posts.map((post) => (
+          <a class="post-card" href={postPath(post)}>
+            <span class="d">{formatDate(post.data.date, c.lang)}</span>
+            <h3>{post.data.title}</h3>
+            {post.data.description && <p>{post.data.description}</p>}
+          </a>
+        ))
+      }
+    </div>
+    <p class="streams">{c.postsNote && <>{c.postsNote} </>}<a href="/tech/">Tech</a> · <a href="/ficcion/">Ficción</a></p>
   </section>
 
-  <section class="landing-section">
-    <h2>{c.postsHeading}</h2>
-    {c.postsNote && <p class="post-meta">{c.postsNote}</p>}
-    <PostList posts={posts} />
-    <p><a href="/tech/">Tech</a> · <a href="/ficcion/">Ficción</a></p>
-  </section>
-
-  <section class="landing-section">
-    <h2>{c.contactHeading}</h2>
+  <section class="s w contact">
+    <div class="s-head"><h2>{c.contactHeading}</h2></div>
     <p>{c.contactText}</p>
-    <ul>
-      <li>{c.email}: <a href={`mailto:${author.email}`}>{author.email}</a></li>
-      <li><a href={author.social.linkedin} rel="me">LinkedIn</a></li>
-    </ul>
+    <div class="btns">
+      <a class="btn" href={`mailto:${author.email}`}>{author.email}</a>
+      <a class="btn ghost" href={author.social.linkedin} rel="me">LinkedIn</a>
+    </div>
   </section>
 
-  <p class="business-line">{details.join(' · ')}</p>
+  <div class="w"><p class="streams">{details.join(' · ')}</p></div>
 </Base>

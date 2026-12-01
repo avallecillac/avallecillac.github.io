@@ -11,6 +11,8 @@ export interface Landing {
   otherPath: string;
   otherLabel: string;
   availability: string;
+  /** Short labels for the profile layout. */
+  ui: { available: string; write: string; label: string };
   title: string;
   metaDescription: string;
   intro: string[];
@@ -39,6 +41,7 @@ export const landing: Record<LandingLang, Landing> = {
     otherPath: '/es/',
     otherLabel: 'Español',
     availability: 'From January 2027 · Amsterdam area, hybrid or remote',
+    ui: { available: 'Available', write: 'Write to me', label: 'Alejandro Vallecilla · Amsterdam' },
     title: 'Cloud and platform engineer, 15+ years of experience',
     metaDescription:
       'Alejandro Vallecilla is a freelance AWS and Kubernetes platform engineer in Amsterdam with 15+ years of experience, available from January 2027.',
@@ -127,6 +130,7 @@ export const landing: Record<LandingLang, Landing> = {
     otherPath: '/',
     otherLabel: 'English',
     availability: 'Desde enero de 2027 · Zona de Ámsterdam, híbrido o remoto',
+    ui: { available: 'Disponible', write: 'Escribir un correo', label: 'Alejandro Vallecilla · Ámsterdam' },
     title: 'Ingeniero cloud y de plataformas, más de 15 años de experiencia',
     metaDescription:
       'Alejandro Vallecilla es ingeniero freelance de plataformas AWS y Kubernetes en Ámsterdam, con más de 15 años de experiencia, disponible desde enero de 2027.',
