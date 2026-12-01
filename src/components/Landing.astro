@@ -56,29 +56,31 @@ const other = c.lang === 'en' ? 'es' : 'en';
   </div>
 
   <section class="s w">
-    <div class="s-head"><span class="n">01</span><h2>{c.experienceHeading}</h2></div>
+    <div class="s-head"><h2>{c.experienceHeading}</h2></div>
     <ol class="timeline">
       {
         c.experience.map((job) => (
           <li class="job">
-            <div class="when">{job.period}</div>
-            <div>
-              <h3>{job.role}</h3>
-              <p class="where">{job.where}</p>
-              <ul>{job.points.map((point) => <li>{point}</li>)}</ul>
-            </div>
+            <h3>{job.employer}</h3>
+            <p>{job.story}</p>
           </li>
         ))
       }
     </ol>
+    <details class="tooling">
+      <summary>{c.toolingHeading}</summary>
+      <dl>
+        {c.tooling.map((t) => <><dt>{t.label}</dt><dd>{t.items}</dd></>)}
+      </dl>
+    </details>
   </section>
 
   <section class="s w">
-    <div class="s-head"><span class="n">02</span><h2>{c.projectsHeading}</h2></div>
+    <div class="s-head"><h2>{c.projectsHeading}</h2></div>
     <ul class="projects">
       {
-        c.projects.map((p, i) => (
-          <li><span class="num">{String(i + 1).padStart(2, '0')}</span><h3>{p.name}</h3><p>{p.text}</p></li>
+        c.projects.map((p) => (
+          <li><h3>{p.name}</h3><p>{p.text}</p></li>
         ))
       }
     </ul>
@@ -86,7 +88,7 @@ const other = c.lang === 'en' ? 'es' : 'en';
 
   <div class="band">
     <section class="s w">
-      <div class="s-head"><span class="n">03</span><h2>{c.humanHeading}</h2></div>
+      <div class="s-head"><h2>{c.humanHeading}</h2></div>
       <div class="beyond">
         <p class="quote">{quote}</p>
         <div class="rest">{humanRest.map((p) => <p>{p}</p>)}</div>
@@ -95,12 +97,12 @@ const other = c.lang === 'en' ? 'es' : 'en';
   </div>
 
   <section class="s w">
-    <div class="s-head"><span class="n">04</span><h2>{c.workHeading}</h2></div>
+    <div class="s-head"><h2>{c.workHeading}</h2></div>
     <div class="work">{c.work.map((p) => <p>{p}</p>)}</div>
   </section>
 
   <section class="s w">
-    <div class="s-head"><span class="n">05</span><h2>{c.postsHeading}</h2></div>
+    <div class="s-head"><h2>{c.postsHeading}</h2></div>
     <div class="posts">
       {
         posts.map((post) => (
