@@ -1,0 +1,9 @@
+---
+title: "Muéstrame, no me cuentes"
+date: 2025-09-28
+description: "Un motel de mala muerte, cuatro pisos de escaleras y una primera vez que no se parece en nada a las fantasías."
+---
+
+Al entrar al edificio, el impregnante olor a tabaco puro, con su neblina particular, invadía cualquier sentido sobrio de mi cuerpo. Una luz tenue, como en los moteles gringos hollywoodenses, deprimian las ganas extintas de que me la metiera. Augusto, de barba descuidada, con bigote abundante amarillo iodizado, victima de la nicotina, de mirada perdida, de loco, diría mi madre, emanando esencias de cuatro días sin ducha atendía aquel motel de mala muerte donde mi virginidad por fin cedería. La 403 es donde me tocaría perderla. El ascensor no funcionaba, oh! sorpresa. Cuatro pisos de escalofriantes olores; todo hiede, la baranda oxidada, el aire podrido de los pasillos y los orines rancios de las esquinas. Cada piso era una señal divina de que así no debía ser. Cada escalón era un lamento de mi alcohólico y cariñoso padre, cumpliendo su única función, joderme la vida. El tufo de mi afortunado príncipe azul —revuelto de cerveza, maní, ron y cigarrillo— me secaban. El colchón, de resortes trajinados con sábanas saladas, manchadas de amores efímeros, nos esperaba sediento de más sal y fluidos de una virgen desesperada y su sapo de cuento de hadas. El espejo sobre la cama —con bordes corroídos y empañado indeleble de tanto ver escenas impensables— reflejaba dos cuerpos sumidos en un acto socialmente desconcertante; uno pálido y limpio, otro rancio, grasoso, puerco y descuidado.
+
+Al salir del edificio, de madrugada en una ciudad perdida en las excentricidades, tal Roma de Nerón, se estremeció mi cuerpo al entender lo que había ocurrido. No el qué, sino el cómo y con quién. Las fantasías se encargan de no realizarse.

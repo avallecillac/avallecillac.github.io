@@ -1,221 +1,371 @@
 /**
- * Copy for the freelance landing page, in English and Spanish.
+ * Copy for the freelance landing page. The site is in English; only the
+ * Ficción stories are in Spanish.
+ *
  * Every claim here traces to the captain's confirmed facts file or to the
  * existing site; do not add numbers, clients or tools that are not in them.
+ *
+ * Anything in [square brackets] is a placeholder waiting for a real fact.
+ * Red-pencil margin notes (`note`) are optional: leave one out and the margin
+ * stays empty.
  */
-export type LandingLang = 'en' | 'es';
+
+/** One paragraph of a chapter, with an optional red-pencil note beside it. */
+export interface Line {
+  text: string;
+  note?: string;
+  /** Starts a new part of the chapter, with this small heading above the line. */
+  section?: string;
+}
+
+/** One job, told as a chapter. Newest first; numbered from the oldest. */
+export interface Chapter {
+  /** Stable id, used for the chapter's anchor (#chapter-<id>). */
+  id: string;
+  company: string;
+  where: string;
+  when: string;
+  role: string;
+  /** The chapter's title: what the job was really about, in a few words. */
+  title: string;
+  /** Two or three sentences shown on the page, before the chapter is opened. */
+  summary: string;
+  /** The red-pencil note beside the chapter on the page. */
+  cover?: string;
+  /** The full chapter, shown when it is opened. */
+  lines: Line[];
+}
+
+/** A hobby told as a fact: a number or a claim, a sentence, a margin note. */
+export interface TrueThing {
+  label: string;
+  stat: string;
+  text: string;
+  note?: string;
+  /** Turns the note into a link. */
+  href?: string;
+}
 
 export interface Landing {
-  lang: LandingLang;
+  lang: 'en';
   path: string;
-  otherPath: string;
-  otherLabel: string;
-  availability: string;
-  /** Short labels for the profile layout. */
-  ui: { available: string; write: string; label: string };
+  availableLabel: string;
+  availableWhen: string;
+  availableWhere: string;
+  write: string;
+  /** Plain-text title, used for the page title and structured data. */
   title: string;
+  /** The H1, in three parts; the middle one is italicized unless linked. */
+  headline: [string, string, string];
+  headlineHref?: string;
+  headlineNote: string;
   metaDescription: string;
   intro: string[];
-  experienceHeading: string;
-  /** One short first-person story per employer, newest first. */
-  experience: Array<{ employer: string; story: string }>;
-  toolingHeading: string;
-  tooling: Array<{ label: string; items: string }>;
-  projectsHeading: string;
-  projects: Array<{ name: string; text: string }>;
-  humanHeading: string;
-  human: string[];
+  /** What people can hire Alejandro for. Named the way clients and agents search. */
+  servicesHeading: string;
+  servicesNote: string;
+  services: Array<{ name: string; text: string }>;
+  /** Roles and search terms that fit, shown as one line under the services. */
+  roles: string[];
+  /** Short hiring questions; also published as FAQPage structured data. */
+  faqHeading: string;
+  /** The appendix page (/work-with-me/): the practical side, kept out of the story. */
+  appendix: {
+    path: string;
+    navLabel: string;
+    eyebrow: string;
+    heading: string;
+    /** Page title for search results. */
+    title: string;
+    description: string;
+    intro: string[];
+    /** Link from the availability box on the home page. */
+    link: string;
+    /** Red-pencil note after the chapters on the home page. */
+    note: string;
+    backToStory: string;
+  };
+  faq: Array<{ q: string; a: string }>;
+  chaptersHeading: string;
+  chaptersNote: string;
+  chapters: Chapter[];
   workHeading: string;
-  work: string[];
-  postsHeading: string;
-  postsNote: string;
-  allPosts: string;
-  contactHeading: string;
+  work: Line[];
+  toolingHeading: string;
+  toolingIntro: string;
+  /** Red-pencil hint shown beside the map. */
+  toolingNote: string;
+  /** The word in the middle of the map. */
+  toolingCenter: string;
+  /**
+   * Categories, placed clockwise around the centre starting at the top. Keep
+   * linked categories next to each other so their lines don't cross the map.
+   */
+  tooling: Array<{ id: string; label: string; items: string }>;
+  /** Pencil lines between categories, labelled with what joins them. */
+  toolLinks: Array<{ from: string; to: string; via: string }>;
+  offHeading: string;
+  offIntro: string;
+  offNote: string;
+  off: TrueThing[];
+  contactHeading: [string, string];
   contactText: string;
-  email: string;
+  contactNote: string;
+  /** Labels for the chapter reader. */
+  reader: {
+    chapter: string;
+    read: string;
+    close: string;
+    newer: string;
+    older: string;
+    of: string;
+    addAnother: string;
+    addAnotherHint: string;
+  };
   kvk: string;
   btw: string;
 }
 
-export const landing: Record<LandingLang, Landing> = {
-  en: {
-    lang: 'en',
-    path: '/',
-    otherPath: '/es/',
-    otherLabel: 'Español',
-    availability: 'From January 2027 · Amsterdam area, hybrid or remote',
-    ui: { available: 'Available', write: 'Write to me', label: 'Alejandro Vallecilla · Amsterdam' },
-    title: 'Cloud and platform engineer, 15+ years of experience',
-    metaDescription:
-      'Alejandro Vallecilla is a freelance AWS and Kubernetes platform engineer in Amsterdam with 15+ years of experience, available from January 2027.',
+export const landing: Landing = {
+  lang: 'en',
+  path: '/',
+  availableLabel: 'Available',
+  availableWhen: 'July 2027',
+  availableWhere: 'Amsterdam area, hybrid or remote',
+  write: 'Write to me',
+  title: 'Alejandro Vallecilla · Freelance AWS & Kubernetes Engineer, Amsterdam',
+  headline: ['I build cloud native systems. I write and talk about it on ', 'memfida.com', ''],
+  headlineHref: 'https://memfida.com',
+  headlineNote: '← Take a look at the podcast and articles',
+  metaDescription:
+    'Freelance AWS and Kubernetes platform engineer (ZZP) in Amsterdam. 15+ years in cloud, DevOps, SRE and FinOps. Available for new contracts from July 2027.',
+  intro: [
+    "I'm Alejandro, a software engineer specialized in cloud and platform engineering. My journey started in 2010 as a Java developer, made my way to full-stack development, moved to AWS and cloud native architectures: serverless, event-driven, container platforms like Kubernetes.",
+    "From January 2027 I work as an independent consultant (ZZP'er). My first engagement runs through the first half of 2027, so I can take on new work from July 2027. Rather than a menu of services, here is what I have done, how I work and who I am beyond the professional facade.",
+  ],
+  servicesHeading: 'What you can hire me for',
+  servicesNote: 'contracts first, projects too',
+  // Every line traces to cv-builder docs/FACTS.md.
+  services: [
+    { name: 'AWS cloud engineering & architecture', text: 'Landing zones and multi-account AWS Organizations, networking with Transit Gateway, serverless and event-driven systems, and the infrastructure under data platforms.' },
+    { name: 'Kubernetes platform engineering', text: 'EKS and GKE through the whole lifecycle: migrations, upgrades, Istio, Karpenter, Kyverno, External Secrets Operator and custom operators.' },
+    { name: 'Platform engineering & developer enablement', text: 'Golden paths, Helm chart templates and CI/CD pipelines on GitHub Actions and GitLab CI that product teams build on, with GitOps through Flux.' },
+    { name: 'Infrastructure as code', text: 'Terraform, AWS CDK in Python and CloudFormation, with the Python tested in pytest and moto.' },
+    { name: 'Site reliability engineering (SRE)', text: 'On-call for mission-critical platforms, incident triage, root cause analyses and post-mortems, and observability on Datadog.' },
+    { name: 'FinOps & cloud cost optimization', text: 'Savings Plans, reservations and capacity planning, network cost reduction, and cost attribution from AWS CUR.' },
+    { name: 'Cloud security & governance', text: 'Service control policies, Control Tower, IAM Identity Center, temporary elevated access and compliance automation with auto-remediation.' },
+    { name: 'Migrations & modernization', text: 'Self-managed Kubernetes to EKS, on-prem Oracle to Aurora, and a SOAP monolith to serverless microservices.' },
+    { name: 'Agentic engineering', text: 'An agent-driven software factory for platform work, with Claude, Codex, Copilot and opencode.' },
+  ],
+  roles: [
+    'Freelance AWS Cloud Engineer',
+    'Kubernetes / Platform Engineer',
+    'Cloud & Platform Architect',
+    'DevOps Engineer',
+    'Site Reliability Engineer',
+    'FinOps on AWS',
+  ],
+  faqHeading: 'Hiring me, in short',
+  appendix: {
+    path: '/work-with-me/',
+    navLabel: 'Work with me',
+    eyebrow: 'Appendix A',
+    heading: 'Working with me',
+    title: 'Hire a freelance AWS & Kubernetes engineer in Amsterdam',
+    description:
+      'Freelance AWS, Kubernetes and platform engineering, SRE and FinOps from Amsterdam: what Alejandro Vallecilla can be hired for, availability from July 2027, and how to start.',
     intro: [
-      "I'm Alejandro, a cloud and platform engineer in Amsterdam. I started in 2010 as a Java developer, moved through AWS architecture and Python serverless, and today I build and run Kubernetes platforms.",
-      "From January 2027 I'm working for myself as a ZZP'er. Rather than a menu of services, here is what I have done, how I work and who I am.",
+      "The story is on the front page. This is the practical part: what you can hire me for, when, and how we'd start.",
     ],
-    experienceHeading: 'Experience',
-    experience: [
-      {
-        employer: 'Schuberg Philis',
-        story:
-          "For over 5 years I have kept mission-critical AWS and Kubernetes platforms running, as tech lead of a team of 7 engineers. I run the EKS clusters behind the e-commerce platform of a major Dutch supermarket chain, with on-call duty through Christmas and Black Friday. I migrated about 200 production services from self-managed KOPS clusters to EKS, built a Kubernetes operator that manages team namespaces, and keep 50–60 AWS accounts, about $2M a year, about 30% cheaper through FinOps. I also run workshops, customer sessions and pre-sales conversations, and write the runbooks behind it all.",
-      },
-      {
-        employer: 'albelli',
-        story:
-          "In 2019 I joined albelli in Amsterdam, in the cloud enablement team that offered core services to the development teams. We built the systems to log, monitor, automate and govern an AWS Organization of 70 accounts: centralized logging that replaced a commercial service at half the monthly bill, a serverless compliance platform with automated remediation, and cost alerts per application. I led the CI/CD Pillar of 6 people and spent six weeks embedded in each of 4 development teams to learn their pain points, then went back and built fixes every team could reuse.",
-      },
-      {
-        employer: 'PSL Corp',
-        story:
-          "PSL was my technical academy. For almost six years I worked with other engineers on large systems, and I grew from software engineer to DevOps tech lead of a team of 4 for HERE Technologies, with continuous delivery pipelines for 15 applications and 25% lower infrastructure cost after moving to ECS Fargate. Alongside it, as a freelance architect for Viamericas, I designed a greenfield AWS landing zone and the move from a monolithic SOAP API to serverless microservices.",
-      },
-      {
-        employer: 'SURA',
-        story:
-          'My career started in 2010 at SURA, an insurance company in Medellín, as a Java developer on Oracle and PL/SQL. I redesigned a medical-evaluation application and managed a small outsourced team.',
-      },
-    ],
-    toolingHeading: 'Tooling',
-    tooling: [
-      { label: 'AWS', items: 'EKS, ECS Fargate, Lambda, Step Functions, Organizations, Control Tower, IAM Identity Center, Transit Gateway, Security Hub, GuardDuty, KMS' },
-      { label: 'Kubernetes', items: 'Istio, Karpenter, Kyverno, External Secrets Operator, Helm, Flux for the core operators, Envoy Gateway, AWS Load Balancer Controller' },
-      { label: 'Infrastructure as code', items: 'Terraform, AWS CDK with Python, CloudFormation' },
-      { label: 'CI/CD', items: 'GitHub Actions, GitLab CI, Jenkins' },
-      { label: 'Observability', items: 'Datadog, Grafana, Elasticsearch, CloudWatch' },
-      { label: 'Languages', items: 'Python (with pytest and moto), Bash, Go, Java' },
-      { label: 'Agentic tools', items: 'Claude, Codex, Copilot, opencode' },
-    ],
-    projectsHeading: 'Projects I am proud of',
-    projects: [
-      {
-        name: 'EKS migration',
-        text: 'Led the move from self-managed KOPS clusters to AWS EKS with Istio across about 200 production services, then upgraded 5 clusters from v1.21 to v1.35.',
-      },
-      {
-        name: 'Namespace operator',
-        text: 'Built a custom Kubernetes operator with its own CRDs that manages per-team namespaces, with secrets and IAM roles preconfigured. It is still running in production.',
-      },
-      {
-        name: 'Faster delivery for ten teams',
-        text: 'Wrote the Helm chart templates and GitHub Actions pipelines that around ten product teams use to deploy, taking new-service setup from days to hours.',
-      },
-      {
-        name: 'Logging platform',
-        text: 'Designed and built centralized logging for 60 AWS accounts, about 100 GB a day, replacing a commercial service at half the monthly bill.',
-      },
-      {
-        name: 'Network cost',
-        text: 'Redesigned traffic paths with regional NAT gateways, VPC endpoints and DNS resolvers, for an estimated saving of about $60K a year.',
-      },
-    ],
-    humanHeading: 'Beyond the CV',
-    human: [
-      'I read at least an hour every day, mainly literature, fiction and some essays. I also write: plain-language explanations of cloud for people who are not engineers, and short fiction in Spanish.',
-      "After more than ten years in the field I still struggle to explain what I do to friends and family, so I try to explain it kindly. It makes me a better colleague, too.",
-    ],
-    workHeading: 'How I work',
-    work: [
-      'Contracts first, and projects as well. I am hands-on: I write the Terraform, the Helm charts and the Python myself.',
-      'I work agent-first: I use Claude, Codex, Copilot and opencode, and I am building an agent-driven software factory for my platform work. It speeds up delivery; I check what it produces.',
-      'I work in English or Spanish, with Scrum or Kanban teams.',
-    ],
-    postsHeading: 'Latest writing',
-    postsNote: '',
-    allPosts: 'All posts in Tech, or fiction in Ficción',
-    contactHeading: 'Get in touch',
-    contactText: 'Tell me what you are building. I reply by email or LinkedIn.',
-    email: 'Email',
-    kvk: 'KvK',
-    btw: 'btw-id',
+    link: 'Working with me →',
+    note: 'the practical bits are in the appendix →',
+    backToStory: '← Back to the story',
   },
-  es: {
-    lang: 'es',
-    path: '/es/',
-    otherPath: '/',
-    otherLabel: 'English',
-    availability: 'Desde enero de 2027 · Zona de Ámsterdam, híbrido o remoto',
-    ui: { available: 'Disponible', write: 'Escribir un correo', label: 'Alejandro Vallecilla · Ámsterdam' },
-    title: 'Ingeniero cloud y de plataformas, más de 15 años de experiencia',
-    metaDescription:
-      'Alejandro Vallecilla es ingeniero freelance de plataformas AWS y Kubernetes en Ámsterdam, con más de 15 años de experiencia, disponible desde enero de 2027.',
-    intro: [
-      'Soy Alejandro, ingeniero cloud y de plataformas en Ámsterdam. Empecé en 2010 como desarrollador Java, pasé por la arquitectura en AWS y el serverless con Python, y hoy construyo y opero plataformas de Kubernetes.',
-      'Desde enero de 2027 trabajo por cuenta propia como ZZP\'er. En lugar de un menú de servicios, aquí está lo que he hecho, cómo trabajo y quién soy.',
-    ],
-    experienceHeading: 'Experiencia',
-    experience: [
-      {
-        employer: 'Schuberg Philis',
-        story:
-          'Desde hace más de 5 años mantengo en marcha plataformas críticas de AWS y Kubernetes, como tech lead de un equipo de 7 ingenieros. Opero los clústeres EKS de la plataforma de comercio electrónico de una gran cadena de supermercados neerlandesa, con guardias en Navidad y Black Friday. Migré unos 200 servicios en producción de clústeres KOPS autogestionados a EKS, construí un operador de Kubernetes que gestiona los namespaces de los equipos, y con FinOps mantengo unos 30 % más baratas 50–60 cuentas de AWS, unos 2 millones de dólares al año. También doy talleres, sesiones con clientes y conversaciones de preventa, y escribo los runbooks de todo ello.',
-      },
-      {
-        employer: 'albelli',
-        story:
-          'En 2019 entré en albelli, en Ámsterdam, en el equipo de cloud enablement que ofrecía servicios centrales a los equipos de desarrollo. Construimos los sistemas para registrar, monitorizar, automatizar y gobernar una AWS Organization de 70 cuentas: logs centralizados que reemplazaron un servicio comercial con la mitad de la factura mensual, una plataforma de cumplimiento serverless con remediación automática y alertas de coste por aplicación. Lideré el CI/CD Pillar de 6 personas y pasé seis semanas dentro de cada uno de 4 equipos de desarrollo para entender sus problemas, y luego volví a construir soluciones que cualquier equipo pudiera reutilizar.',
-      },
-      {
-        employer: 'PSL Corp',
-        story:
-          'PSL fue mi academia técnica. Durante casi seis años trabajé con otros ingenieros en sistemas grandes, y pasé de ingeniero de software a tech lead DevOps de un equipo de 4 para HERE Technologies, con pipelines de entrega continua para 15 aplicaciones y un 25 % menos de coste de infraestructura tras pasar a ECS Fargate. En paralelo, como arquitecto freelance para Viamericas, diseñé una landing zone de AWS desde cero y el paso de una API SOAP monolítica a microservicios serverless.',
-      },
-      {
-        employer: 'SURA',
-        story:
-          'Mi carrera empezó en 2010 en SURA, una aseguradora de Medellín, como desarrollador Java con Oracle y PL/SQL. Rediseñé una aplicación de evaluación médica y dirigí a un pequeño equipo externo.',
-      },
-    ],
-    toolingHeading: 'Herramientas',
-    tooling: [
-      { label: 'AWS', items: 'EKS, ECS Fargate, Lambda, Step Functions, Organizations, Control Tower, IAM Identity Center, Transit Gateway, Security Hub, GuardDuty, KMS' },
-      { label: 'Kubernetes', items: 'Istio, Karpenter, Kyverno, External Secrets Operator, Helm, Flux para los operadores centrales, Envoy Gateway, AWS Load Balancer Controller' },
-      { label: 'Infraestructura como código', items: 'Terraform, AWS CDK con Python, CloudFormation' },
-      { label: 'CI/CD', items: 'GitHub Actions, GitLab CI, Jenkins' },
-      { label: 'Observabilidad', items: 'Datadog, Grafana, Elasticsearch, CloudWatch' },
-      { label: 'Lenguajes', items: 'Python (con pytest y moto), Bash, Go, Java' },
-      { label: 'Herramientas con agentes', items: 'Claude, Codex, Copilot, opencode' },
-    ],
-    projectsHeading: 'Proyectos de los que estoy orgulloso',
-    projects: [
-      {
-        name: 'Migración a EKS',
-        text: 'Lideré el paso de clústeres KOPS autogestionados a AWS EKS con Istio, con unos 200 servicios en producción, y después actualicé 5 clústeres de la v1.21 a la v1.35.',
-      },
-      {
-        name: 'Operador de namespaces',
-        text: 'Construí un operador de Kubernetes propio, con sus CRDs, que gestiona los namespaces de cada equipo con secretos y roles de IAM ya configurados. Sigue funcionando en producción.',
-      },
-      {
-        name: 'Entrega más rápida para diez equipos',
-        text: 'Escribí las plantillas de Helm y los pipelines de GitHub Actions que usan unos diez equipos de producto para desplegar, y el alta de un servicio nuevo pasó de días a horas.',
-      },
-      {
-        name: 'Plataforma de logs',
-        text: 'Diseñé y construí el registro centralizado de 60 cuentas de AWS, unos 100 GB al día, que reemplazó un servicio comercial con la mitad de la factura mensual.',
-      },
-      {
-        name: 'Coste de red',
-        text: 'Rediseñé las rutas de tráfico con NAT gateways regionales, VPC endpoints y resolvers DNS, para un ahorro estimado de unos 60 000 dólares al año.',
-      },
-    ],
-    humanHeading: 'Más allá del CV',
-    human: [
-      'Leo al menos una hora al día, sobre todo literatura, ficción y algunos ensayos. También escribo: explicaciones sencillas de la nube para quien no es ingeniero, y relatos breves en español.',
-      'Después de más de diez años en el sector todavía me cuesta explicar a mis amigos y familia a qué me dedico, así que intento explicarlo con amabilidad. También me hace mejor compañero de trabajo.',
-    ],
-    workHeading: 'Cómo trabajo',
-    work: [
-      'Primero contratos, y también proyectos. Trabajo con las manos en la masa: escribo yo mismo el Terraform, los charts de Helm y el Python.',
-      'Trabajo con agentes primero: uso Claude, Codex, Copilot y opencode, y estoy construyendo una fábrica de software dirigida por agentes para mi trabajo de plataforma. Acelera la entrega; yo reviso lo que produce.',
-      'Trabajo en inglés o en español, con equipos de Scrum o Kanban.',
-    ],
-    postsHeading: 'Lo último que he escrito',
-    postsNote: 'Los artículos técnicos están en inglés.',
-    allPosts: 'Todos los artículos en Tech, o los relatos en Ficción',
-    contactHeading: 'Contacto',
-    contactText: 'Cuéntame qué estás construyendo. Respondo por correo o por LinkedIn.',
-    email: 'Correo',
-    kvk: 'KvK',
-    btw: 'btw-id',
+  faq: [
+    { q: 'When are you available?', a: 'For new work from July 2027. Until then I am on an assignment as AWS Cloud Engineer at ANWB.' },
+    { q: 'Where do you work?', a: 'From Amsterdam: hybrid anywhere in the Netherlands, or remote. I work in English or Spanish.' },
+    { q: 'How do you work with clients?', a: "As an independent consultant (ZZP'er) registered with the Dutch Chamber of Commerce (KvK), on freelance contracts and on projects. I am hands-on: I write the Terraform, the Helm charts and the Python myself." },
+    { q: 'Which roles fit?', a: 'AWS cloud engineer, Kubernetes or platform engineer, cloud or platform architect, DevOps engineer, site reliability engineer (SRE), and FinOps work on AWS.' },
+    { q: 'How do I reach you?', a: 'By email at avallecillac@gmail.com or on LinkedIn. Tell me what you are building and when you need someone.' },
+  ],
+  chaptersHeading: 'Chapters',
+  chaptersNote: "open one, there's more inside",
+  chapters: [
+    {
+      id: 'schuberg-philis',
+      company: 'Schuberg Philis B.V',
+      where: 'Amsterdam, Netherlands',
+      when: 'Nov 2021 → Dec 2026',
+      role: 'Tech lead - AWS and Platform engineering',
+      title: 'Keeping an online shop running on Black Fridays',
+      summary:
+        'As tech lead of seven engineers I ran the EKS clusters behind the e-commerce platform of a major Dutch supermarket chain, and kept 50–60 AWS accounts about 30% cheaper.',
+      cover: 'Mission critical platforms ✓',
+      lines: [
+        { section: 'The platform', text: 'For over 5 years I maintained mission-critical AWS environments and Kubernetes platforms 24/7. ', note: 'Tech lead of 7 engineers team' },
+        { text: 'I ran the EKS clusters behind the whole e-commerce platform of a major Dutch supermarket chain, with high request volumes and on-call duty through Christmas and Black Friday.', note: 'yes, also on Christmas' },
+        { text: 'I migrated about 200 production services from self-managed KOPS clusters to EKS with Istio cluster mesh, then upgraded 5 clusters from v1.21 to v1.35.', note: '200 services, [how long?]' },
+        { text: 'Inside the clusters: Karpenter on Fargate for autoscaling, Kyverno to enforce the platform standards, and External Secrets Operator to sync secrets between AWS and Kubernetes. I wrote the Helm chart templates, the Kyverno policies and the Karpenter configuration myself.' },
+        { text: 'I built a custom Kubernetes operator with the Operator Framework and its own CRDs. It manages the lifecycle of per-team namespaces, with secrets and IAM roles preconfigured.', note: 'still running in prod ✓' },
+        { text: 'I took part in the migration from ingress-nginx to Envoy Gateway, and worked hands-on with the AWS Load Balancer Controller, ALB, NLB and Istio ingress gateways. On the Linux side: AMI builds with EC2 Image Builder, EC2 fleets and node troubleshooting.' },
+        { text: 'A serverless secrets syncer in Python: when a secret is created or updated in AWS Secrets Manager, an event starts a Step Functions workflow that handles the secret’s lifecycle and syncs it into Kubernetes.', note: 'tested with pytest + moto' },
+        { section: 'Delivery', text: 'Around ten product teams deployed with the Helm chart templates and GitHub Actions pipelines from my team. Setting up a new service went from days to hours. GitOps with Flux ran the core platform operators, and many repositories lived on GitLab CI.', note: 'days → hours' },
+        { section: 'Cost', text: 'FinOps for 50–60 AWS accounts, about $2M a year: Savings Plans for EC2, Lambda and ECS, reservations for RDS and ElastiCache, and capacity planning. About 30% saved every year.', note: 'the boring savings are the best ones' },
+        { text: 'Network cost: regional NAT gateways, VPC endpoints for S3, SQS, SNS, DynamoDB and API Gateway, DNS resolvers that keep on-prem and other-cloud traffic off the internet, and same-AZ placement for non-critical Kubernetes apps. An estimated $5K a month, about $60K a year.' },
+        { section: 'Data', text: 'For a data platform in a medallion architecture (Glue streaming jobs, Step Functions, Lambda, Lake Formation, Athena, QuickSight) I built all the infrastructure and the Python ingestion. A data engineer designed the lake and wrote the Glue jobs and the queries.', note: 'credit where it’s due' },
+        { section: 'Reliability', text: 'On call, I triaged production incidents. I led many RCA meetings and wrote the post-mortems, coordinating the analysis and assigning action items, with incident.io, Opsgenie and Rootly.' },
+        { text: 'Observability on Datadog for logs, metrics, traces and APM: agents in the clusters, CloudWatch Logs forwarded through Kinesis Data Firehose, and every dashboard and monitor managed in Terraform.', note: 'monitors as code' },
+        { section: 'Security and governance', text: 'Cloud security risk assessments; organization-wide SCPs for tagging, blocked regions and no console passwords; IAM Identity Center with OIDC and Control Tower for new accounts; temporary elevated access limited to resources a developer owns; permission boundaries for CI/CD roles. Security Hub, GuardDuty, KMS and AWS Private CA.' },
+        { section: 'Sharing', text: 'I ran workshops to show new platform tooling, like a golden path that bootstraps new AWS accounts and repositories preloaded with our own Terraform modules. I wrote the Confluence docs and README runbooks, and joined customer sessions, executive conversations and pre-sales work.' },
+        { text: 'Lately I work agent-first: I am building an agent-driven software factory for my platform work, across Terraform, Python Lambdas, Step Functions, Bash, AMI builds, GitHub Actions, GitLab CI, Helm and Flux.', note: 'too early for numbers' },
+      ],
+    },
+    {
+      id: 'gke-freelance',
+      company: 'Freelance',
+      where: 'Remote',
+      when: 'Oct → Dec 2022',
+      role: 'Kubernetes Engineer',
+      title: 'Hardening a K8s cluster for coffee subscriptions',
+      summary:
+        'A short freelance contract for a US e-commerce company that sells coffee subscriptions: I hardened their GKE cluster on Google Cloud and put all of it in Terraform.',
+      cover: 'Google Cloud, for a change',
+      lines: [
+        { text: 'A US e-commerce company selling coffee subscriptions needed its Kubernetes cluster on Google Cloud made solid. I hardened their GKE cluster.' },
+        { text: 'I codified the cluster, its provisioning and the in-cluster operators in Terraform, and upgraded it to Kubernetes 1.26.', note: 'all of it in Terraform' },
+      ],
+    },
+    {
+      id: 'albelli',
+      company: 'albelli',
+      where: 'Amsterdam, Netherlands',
+      when: 'Feb 2019 → Nov 2021',
+      role: 'Cloud Engineer, central platform team',
+      title: 'Six weeks inside each team',
+      summary:
+        'In the cloud enablement team we logged, monitored and governed 70 AWS accounts. I embedded with four development teams to learn their pain, then built fixes every team could reuse.',
+      cover: 'logging at half the old bill',
+      lines: [
+        { section: 'Enablement', text: 'In 2019 I joined albelli in Amsterdam, in the cloud enablement team that offered core services to 8 development teams across an AWS Organization of 70 accounts.', note: 'first job in Amsterdam' },
+        { text: 'To understand their pain, I did six-week internships inside each of 4 development teams. After each one I went back to the enablement team, built the solution and made it reusable for the other teams.', note: '4 teams × 6 weeks' },
+        { text: 'I led the CI/CD Pillar of 6 people: standards across teams, and CI/CD metrics for leadership.' },
+        { section: 'Logging', text: 'I designed and built the in-house logging platform that replaced Sumo Logic at half the monthly bill: 60 AWS accounts, about 100 GB a day.', note: '−50% on the bill' },
+        { text: 'Logstash and Fluentd collect and format, Kinesis Data Firehose carries, Amazon Elasticsearch Service stores, Grafana shows and alerts. Logs came from Lambda, ECS tasks, on-prem applications, CloudWatch, AWS WAF and VPC Flow Logs, kept 30 days hot, 90 warm and 5 years cold.' },
+        { section: 'Governance', text: 'A fully serverless compliance platform for 50+ AWS accounts (AWS Config, Lambda, Python, Bash, SQS, SNS), deployed with AWS CDK in Python. It remediates non-compliant resources, enforces mandatory tags and cleans up orphaned and unused resources.' },
+        { text: 'Networking moved from a VPC per account to shared VPCs per environment (sandbox, acceptance, production), with on-prem connectivity centralized through Transit Gateway and VPN. Each team got its dev, test, acc and prod accounts with the network already in place.' },
+        { section: 'Cost and self-service', text: 'Cost visibility per application: cost allocation tags and AWS CUR files in S3 as Parquet, Lambdas to normalize and attribute them, Looker Studio to show them, and billing alerts per application. Then I coached teams on refactoring for cost.' },
+        { text: 'A Python Slack bot let teams bootstrap GitHub repositories and provision AWS resources: Slack → API Gateway → Lambda → Step Functions. I also moved containerized apps onto ECS and EKS.', note: 'self-service, from Slack' },
+      ],
+    },
+    {
+      id: 'viamericas',
+      company: 'Viamericas Corporation',
+      where: 'Medellín, Colombia',
+      when: 'Sep 2016 → Feb 2017',
+      role: 'Software Architect, freelance',
+      title: 'From a SOAP monolith to serverless',
+      summary:
+        'Alongside PSL, as a freelance architect for a US company in the financial industry, I designed the move from a monolithic SOAP API to serverless microservices on AWS.',
+      cover: 'Software and Cloud architecting',
+      lines: [
+        { text: 'I designed the target architecture: a monolithic SOAP API broken into domain-driven REST microservices on serverless AWS.' },
+        { text: 'I built a greenfield AWS landing zone in Terraform: multi-account, VPC networking, Route 53, IAM, and baselines for logging and security.' },
+        { text: 'Standard integration contracts for third parties halved the time it took to integrate a new one.', note: 'integrations −50%' },
+      ],
+    },
+    {
+      id: 'psl',
+      company: 'PSL Corp (now Perficient)',
+      where: 'Medellín, Colombia',
+      when: 'Aug 2013 → Jan 2019',
+      role: 'Software Engineer → DevOps Engineer',
+      title: 'My technical academy',
+      summary:
+        'Almost six years on large systems, growing from software engineer to DevOps tech lead for HERE Technologies.',
+      cover: '−25% infra cost on Fargate and 70% faster deployments',
+      lines: [
+        { section: 'HERE Technologies · DevOps Engineer · 2014–2019', text: 'PSL was my technical academy. For almost six years I worked with other engineers on large systems.', note: '[who taught you most?]' },
+        { text: 'I was the DevOps tech lead for a team of 4, embedded with the development teams of HERE Technologies.' },
+        { text: 'Continuous delivery pipelines for 15 applications: manual releases became one-click deployments.', note: '15 apps' },
+        { text: 'Moving to ECS Fargate cut infrastructure cost by 25% across all the AWS accounts, and made deployments 70% faster.', note: '−25% cost, 70% faster' },
+        { text: 'I migrated a self-managed, on-prem Oracle database of 250 million records to Amazon Aurora with AWS DMS, from the migration strategy to the SQL.', note: '250 million rows' },
+        { text: 'Terraform, CloudFormation, Python, Bash, Groovy, Chef and Jenkins; Splunk, ELK, Grafana and CloudWatch; Nexus to Artifactory; SLAs for configuration tests.' },
+        { section: 'Xtiva Systems · Software Engineer · 2013–2014', text: 'A Java and Spring SaaS that provisioned AWS infrastructure on demand, on Apache Mesos, Marathon, Docker and HAProxy with service discovery.' },
+        { text: 'A continuous delivery tool in Java, with Jenkins pipelines for deployments, database backups and anonymizing production data.' },
+        { section: 'On the side · 2014', text: 'With one other engineer I built our own construction-management product, funded by a construction company: a Grails REST API with AngularJS for budgets, purchasing, deliveries, quotes and time and cost tracking.', note: 'my full-stack years' },
+      ],
+    },
+    {
+      id: 'sura',
+      company: 'SURA',
+      where: 'Medellín, Colombia',
+      when: 'Aug 2010 → May 2013',
+      role: 'Software Engineer',
+      title: 'Java, Oracle and a first small team',
+      summary:
+        'A Java developer at an insurance company. I redesigned a medical-evaluation application and managed a small outsourced team.',
+      lines: [
+        { text: 'My career started in 2010 at SURA, an insurance company in Medellín, first as an intern and then on a permanent contract, as a Java developer on Oracle and PL/SQL.', note: 'where it all started' },
+        { text: 'Java, JSP, HTML, Oracle 11g PL/SQL, web services and Maven. I redesigned a medical-evaluation application, gathering the requirements with its end users.' },
+        { text: 'I managed a 3-person outsourced team and resolved more than 40 bugs.' },
+      ],
+    },
+  ],
+  workHeading: 'How I work',
+  work: [
+    { text: 'Contracts first, and projects as well. I am hands-on: I write the Terraform, the Helm charts and the Python myself.' },
+    { text: 'I work agent-first: I use Claude, Codex, Copilot and opencode, and I am building an agent-driven software factory for my platform work. It speeds up delivery; I check what it produces.', note: 'I still read every diff' },
+    { text: 'I work in English or Spanish, with Scrum or Kanban teams.' },
+  ],
+  toolingHeading: 'Tools I reach for',
+  toolingIntro: 'Not a wall of logos. A map of what I use and how the pieces connect.',
+  toolingNote: 'pick a constellation',
+  toolingCenter: 'platform',
+  // Every tool here is confirmed in cv-builder (docs/FACTS.md and the CV skills rows).
+  tooling: [
+    { id: 'aws', label: 'AWS', items: 'EKS, ECS Fargate, Lambda, API Gateway, Step Functions, DynamoDB, SQS / SNS, Kinesis, Aurora / RDS, EFS / EBS, CloudFront, EC2 Image Builder, Transit Gateway, Route 53' },
+    { id: 'kubernetes', label: 'Kubernetes', items: 'GKE, Istio, Cilium, Karpenter, Kyverno, External Secrets Operator, Helm, Envoy Gateway, AWS Load Balancer Controller, Operator Framework, Docker' },
+    { id: 'cicd', label: 'GitOps & CI/CD', items: 'Flux, GitHub Actions, GitLab CI, Jenkins, CodePipeline / CodeBuild / CodeDeploy, Nexus, Artifactory' },
+    { id: 'agentic', label: 'Agentic', items: 'Agent-driven software factory, Claude, Codex, Copilot, opencode' },
+    { id: 'languages', label: 'Languages', items: 'Python (pytest, moto), Go, Java, Groovy, Bash, SQL' },
+    { id: 'data', label: 'Data', items: 'Glue, Lake Formation, Athena, QuickSight, Kinesis Data Firehose, AWS DMS, Oracle PL/SQL, PostgreSQL, MSSQL' },
+    { id: 'observability', label: 'Observability', items: 'Datadog, Grafana, Elasticsearch / ELK, Logstash / Fluentd, Splunk, CloudWatch, incident.io, Opsgenie, Rootly' },
+    { id: 'security', label: 'Security', items: 'IAM Identity Center, Organizations & SCPs, Control Tower, AWS Config, Security Hub, GuardDuty, KMS, AWS Private CA' },
+    { id: 'iac', label: 'Infra as code', items: 'Terraform, AWS CDK (Python), CloudFormation, Chef' },
+  ],
+  toolLinks: [
+    { from: 'aws', to: 'kubernetes', via: 'EKS' },
+    { from: 'kubernetes', to: 'cicd', via: 'Helm + Flux' },
+    { from: 'agentic', to: 'languages', via: 'software factory' },
+    { from: 'languages', to: 'data', via: 'Python ingestion' },
+    { from: 'iac', to: 'aws', via: 'Terraform, CDK' },
+    { from: 'languages', to: 'iac', via: 'CDK in Python' },
+    { from: 'observability', to: 'kubernetes', via: 'Datadog agents' },
+    { from: 'security', to: 'aws', via: 'SCPs, Control Tower' },
+  ],
+  offHeading: 'Off the clock',
+  offIntro: 'Not a list of hobbies. A few true things, with numbers.',
+  offNote: 'numbers in [brackets] are mine to fill',
+  off: [
+    { label: 'Reading', stat: '365 hours a year', text: 'I read at least an hour every day: mostly literature and fiction, some essays.', note: 'now reading: [book]' },
+    { label: 'Tennis', stat: '[X] tournaments a summer', text: 'I play as many tournaments as I can each summer, to test my winter training.', note: 'best result: [round]' },
+    { label: 'Writing', stat: '[X] short stories', text: "I write short fiction in Spanish, and explain cloud to people who aren't engineers.", note: '→ read them in Ficción', href: '/ficcion/' },
+    { label: 'Travel', stat: '[X] countries, [Y] cities', text: 'From Medellín to Amsterdam, and counting the places in between.', note: 'favourite so far: [city]' },
+    { label: 'Weekends away', stat: '[10+] trips a year', text: 'At least [ten] weekend getaways a year. Europe is small if you take the train.', note: 'last one: [place]' },
+  ],
+  contactHeading: ["Tell me what you're ", 'building.'],
+  contactText: 'I reply by email or LinkedIn, in English or Spanish.',
+  contactNote: 'I reply, promise.',
+  reader: {
+    chapter: 'Chapter',
+    read: 'Read the chapter',
+    close: 'Close chapter',
+    newer: 'Newer',
+    older: 'Older',
+    of: 'of',
+    addAnother: '+ another true thing',
+    addAnotherHint: 'a number, a sentence, a margin note',
   },
+  kvk: 'KvK',
+  btw: 'btw-id',
 };

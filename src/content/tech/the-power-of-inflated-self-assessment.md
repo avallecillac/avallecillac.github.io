@@ -2,6 +2,7 @@
 title: "The power of inflated self-assessment"
 description: "The loud colleague who has an opinion on everything, and the engineer who has spent five years inside a control plane and says nothing in the design meeting. Both are misjudging themselves, and a paper by Kruger and Dunning explains the psychological aspect behind their behaviors. Telling somebody they are wrong is not the right intervention. Telling them they are experts does not make them experts. Training them is the right intervention and the right path to make them experts."
 date: 2026-08-22
+movedTo: "https://memfida.com/articles/2026-08-22-the-power-of-inflated-self-assessment"
 lang: en
 tags:
   - Engineering culture

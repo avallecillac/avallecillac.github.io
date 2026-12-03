@@ -1,0 +1,27 @@
+---
+/**
+ * A page that has moved to another URL. Static hosting cannot send a real
+ * 301, so this is the next best thing: an instant meta refresh, a canonical
+ * pointing at the new home, noindex, and a plain link for anyone without it.
+ */
+interface Props {
+  to: string;
+  title: string;
+}
+
+const { to, title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved — {title}</title>
+    <link rel="canonical" href={to} />
+    <meta http-equiv="refresh" content={`0; url=${to}`} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <p>This has moved to <a href={to} target="_blank" rel="noopener noreferrer">{to}</a>.</p>
+  </body>
+</html>

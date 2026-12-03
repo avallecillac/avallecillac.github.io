@@ -32,6 +32,9 @@ tags: ["plantilla"]
 # mutuamente con hreflang, para que Google no las trate como duplicados.
 # translationKey: "la-casa-vacia"
 
+# Nota al margen, en lápiz rojo, junto al relato en el índice de Ficción.
+# note: "lo escribí en un tren"
+
 # Imagen para redes sociales. Por defecto se usa /og.png.
 # ogImage: "/images/mi-portada.png"
 
@@ -48,6 +51,20 @@ Este archivo existe por dos razones:
    tres entradas de verdad.
 
 Como tiene `draft: true`, aparece en `npm run dev` pero **nunca** en el sitio publicado.
+
+## Recursos de libro
+
+Una línea con solo `---` es un cambio de escena: se dibuja como tres puntos en lápiz rojo.
+
+Una nota al margen en lápiz rojo va en su propia línea, con una línea en blanco antes y después:
+
+```html
+<aside class="note">esto pasó de verdad</aside>
+```
+
+En pantallas anchas flota en el margen derecho; en el móvil queda entre los párrafos.
+
+Si el relato empieza con un párrafo, su primera letra se dibuja como capitular, y el último párrafo termina con ∎. No hay que hacer nada.
 
 ## Dónde va cada cosa
 

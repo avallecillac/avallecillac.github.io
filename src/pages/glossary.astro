@@ -1,0 +1,53 @@
+---
+/**
+ * Appendix B: the glossary. Entries live in src/glossary.ts. The page is
+ * noindex until at least one entry is marked ready.
+ */
+import Base from '../layouts/Base.astro';
+import { glossary, readyEntries } from '../glossary';
+import { glossaryGraph } from '../schema';
+
+const g = glossary;
+const ready = readyEntries();
+---
+
+<Base
+  title={g.title}
+  description={g.description}
+  schema={glossaryGraph('/glossary/', g.title, g.description, ready)}
+  noindex={ready.length === 0}
+  wide
+>
+  <div class="w">
+    <header class="page-head margin-row">
+      <div class="main">
+        <p class="eyebrow">{g.eyebrow}</p>
+        <h1>{g.heading}</h1>
+        <p class="page-intro">{g.intro}</p>
+      </div>
+      <p class="pencil side end" style="--tilt:-3deg">{g.note}</p>
+    </header>
+
+    <dl class="glossary">
+      {
+        g.entries.map((e, i) => (
+          <div class="entry margin-row" id={e.id}>
+            <div class="main">
+              <dt>
+                <dfn>{e.word}</dfn>
+                {e.pronunciation && <span class="pron">{e.pronunciation}</span>}
+                {e.partOfSpeech && <span class="pos">{e.partOfSpeech}</span>}
+              </dt>
+              <dd>
+                {e.origin && <p class="origin">{e.origin}</p>}
+                <ol class="senses">{e.senses.map((s) => <li>{s}</li>)}</ol>
+                {e.example && <p class="example">{e.example}</p>}
+              </dd>
+            </div>
+            {e.note && <p class="pencil side" style={`--tilt:${i % 2 ? 2 : -2}deg`}>{e.note}</p>}
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</Base>

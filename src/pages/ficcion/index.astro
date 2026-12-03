@@ -1,12 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
-import { streamFor } from '../../site';
-import { getPosts } from '../../posts';
+import { streamFor, formatDate } from '../../site';
+import { getPosts, postPath, readingTime } from '../../posts';
 import { streamGraph } from '../../schema';
 
 const stream = streamFor('ficcion');
 const posts = await getPosts('ficcion');
+
+// Each margin note leans a little differently, like it was written by hand.
+const tilt = (i: number) => [2, -2, 1.5, -1, 2.5, -1.5][i % 6];
 ---
 
 <Base
@@ -16,14 +18,50 @@ const posts = await getPosts('ficcion');
   wide
   schema={streamGraph('ficcion', posts)}
 >
-  <div class="w page-head">
-    <h1>{stream.title}</h1>
-    <p class="page-intro">
-      {stream.description} <a href="/ficcion/rss.xml">RSS</a>
-    </p>
-  </div>
-
   <div class="w">
-    <PostList posts={posts} empty="Todavía no hay nada publicado por aquí." />
+    <header class="page-head margin-row">
+      <div class="main">
+        <h1>{stream.title}</h1>
+        <p class="page-intro">{stream.description}</p>
+      </div>
+      <p class="pencil side end" style="--tilt:-3deg">← en español, siempre</p>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <div class="empty toc">
+          <p class="pencil">Todavía no hay relatos publicados.</p>
+          <p>El primero está en el escritorio.</p>
+        </div>
+      ) : (
+        <ol class="toc">
+          {posts.map((post, i) => (
+            <li>
+              <a class="toc-item margin-row" href={postPath(post)}>
+                <span class="main">
+                  <span class="toc-title">{post.data.title}</span>
+                  {post.data.description && <span class="toc-desc">{post.data.description}</span>}
+                  <span class="toc-meta">
+                    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, post.data.lang)}</time>
+                    {' · '}
+                    {readingTime(post)} min de lectura
+                    {import.meta.env.DEV && post.data.draft && <> <span class="tag">borrador</span></>}
+                  </span>
+                </span>
+                {post.data.note && (
+                  <span class="pencil side" style={`--tilt:${tilt(i)}deg`}>
+                    {post.data.note}
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+
+    <p class="feed-link">
+      ¿Quieres saber cuándo sale el próximo? <a href="/ficcion/rss.xml">Suscríbete por RSS</a>.
+    </p>
   </div>
 </Base>

@@ -1,0 +1,55 @@
+---
+/**
+ * The "up to now" badge in the header: a red-pencil note that unfolds into
+ * a short list of what Alejandro is working on. It opens on hover (mouse),
+ * on focus (keyboard) and on tap (touch), and closes with Esc or a click
+ * outside. The list itself lives in `now` in src/site.ts.
+ */
+import { now } from '../site';
+---
+
+<div class="now" data-now>
+  <button class="now-btn" type="button" aria-expanded="false" aria-controls="now-card">
+    <span class="now-dot" aria-hidden="true"></span>
+    <span class="now-label">{now.label}</span>
+    <svg class="now-scribble" viewBox="0 0 120 12" aria-hidden="true" preserveAspectRatio="none">
+      <path d="M2 8 C 20 3, 40 11, 60 6 S 100 3, 118 7" />
+    </svg>
+  </button>
+  <div class="now-card" id="now-card" role="region" aria-label={now.title}>
+    <p class="now-title">{now.title}</p>
+    <ul>
+      {
+        now.items.map((item, i) => (
+          <li style={`--i:${i}`}>
+            <span class="now-tick" aria-hidden="true">→</span>
+            <span>
+              {item.href ? <a href={item.href} target="_blank" rel="noopener noreferrer">{item.text}</a> : item.text}
+              {item.detail && <span class="now-detail">{item.detail}</span>}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-now]')) {
+    const btn = box.querySelector<HTMLButtonElement>('.now-btn')!;
+    const set = (open: boolean) => {
+      box.toggleAttribute('data-open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    };
+    btn.addEventListener('click', () => set(!box.hasAttribute('data-open')));
+    document.addEventListener('click', (e) => {
+      if (!box.contains(e.target as Node)) set(false);
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+</script>

@@ -20,15 +20,56 @@ const personSchema = {
   email: `mailto:${author.email}`,
   url: author.url,
   sameAs: [...author.sameAs],
+  knowsLanguage: [...author.languages],
+  homeLocation: { '@type': 'Place', name: author.location },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: author.education },
+  hasOccupation: {
+    '@type': 'Occupation',
+    name: 'Freelance cloud and platform engineer',
+    occupationLocation: { '@type': 'Country', name: 'Netherlands' },
+    skills:
+      'AWS, Kubernetes (EKS, GKE), platform engineering, Terraform, AWS CDK, Helm, GitOps with Flux, GitHub Actions, GitLab CI, Python, Go, site reliability engineering, Datadog, FinOps, cloud security and governance',
+  },
+  // Confirmed in cv-builder docs/FACTS.md; keep in step with the landing page.
   knowsAbout: [
-    'Cloud computing',
-    'Amazon Web Services',
+    'Amazon Web Services (AWS)',
+    'AWS landing zones and multi-account AWS Organizations',
+    'Kubernetes',
+    'Amazon EKS',
+    'Google Kubernetes Engine (GKE)',
+    'Platform engineering',
+    'Developer platforms and golden paths',
     'DevOps',
+    'Site reliability engineering (SRE)',
+    'Incident response and post-mortems',
     'Infrastructure as code',
-    'Automation',
-    'Linux',
-    'Containers',
+    'Terraform',
+    'AWS CDK',
+    'CloudFormation',
+    'Helm',
+    'GitOps',
+    'Flux',
+    'Istio',
+    'Karpenter',
+    'Kyverno',
+    'Kubernetes operators',
+    'CI/CD',
+    'GitHub Actions',
+    'GitLab CI',
     'Serverless',
+    'AWS Lambda',
+    'AWS Step Functions',
+    'Event-driven architecture',
+    'FinOps',
+    'Cloud cost optimization',
+    'Cloud security and governance',
+    'Observability',
+    'Datadog',
+    'Python',
+    'Go',
+    'Cloud migration',
+    'Data platform infrastructure on AWS',
+    'Agentic engineering',
   ],
 } as const;
 
@@ -38,7 +79,7 @@ const websiteSchema = {
   url: site.url,
   name: site.title,
   description: site.blurb,
-  inLanguage: ['en', 'es'],
+  inLanguage: ['en', 'es'], // English site; the Ficción stories are in Spanish
   publisher: { '@id': abs('/#author') },
 } as const;
 
@@ -57,7 +98,7 @@ export const aboutGraph = () =>
       '@type': 'AboutPage',
       '@id': abs('/about/#page'),
       url: abs('/about/'),
-      name: `About ${author.name}`,
+      name: `About the author: ${author.name}`,
       isPartOf: { '@id': abs('/#website') },
       mainEntity: { '@id': abs('/#author') },
     },
@@ -147,12 +188,11 @@ export const postGraph = (post: Post, ogImageUrl: string) => {
   return graph(nodes);
 };
 
-/** Freelance landing page: the business, run by the existing Person. */
-export const landingGraph = (lang: 'en' | 'es', path: string, description: string) =>
-  graph([
-    websiteSchema,
-    personSchema,
-    {
+type Service = { name: string; text: string };
+
+/** The freelance business, run by the existing Person. Same node on every page that needs it. */
+const businessNode = (description: string, services: Service[]) =>
+  ({
       '@type': 'ProfessionalService',
       '@id': abs('/#business'),
       name: business.tradeName,
@@ -161,22 +201,113 @@ export const landingGraph = (lang: 'en' | 'es', path: string, description: strin
       founder: { '@id': abs('/#author') },
       employee: { '@id': abs('/#author') },
       email: `mailto:${author.email}`,
-      areaServed: 'NL',
-      knowsLanguage: ['en', 'es'],
+      areaServed: [
+        { '@type': 'Country', name: 'Netherlands' },
+        { '@type': 'Place', name: 'European Union (remote)' },
+      ],
+      knowsLanguage: [...author.languages],
+      serviceType: services.map((s) => s.name),
+      // What can be hired, and from when.
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Freelance cloud and platform engineering',
+        itemListElement: services.map((s) => ({
+          '@type': 'Offer',
+          availabilityStarts: author.availableFrom,
+          itemOffered: { '@type': 'Service', name: s.name, description: s.text, provider: { '@id': abs('/#author') } },
+        })),
+      },
       ...(business.btwId && { vatID: business.btwId }),
       ...(business.kvk && {
         identifier: { '@type': 'PropertyValue', propertyID: 'KvK', value: business.kvk },
       }),
       ...(business.address && { address: business.address }),
       sameAs: [...author.sameAs],
-    },
+    });
+
+/** Home page: the story. The business and what it offers, without the FAQ. */
+export const landingGraph = (lang: 'en' | 'es', path: string, description: string, services: Service[]) =>
+  graph([
+    websiteSchema,
+    personSchema,
+    businessNode(description, services),
     {
       '@type': 'WebPage',
       '@id': `${abs(path)}#page`,
       url: abs(path),
       inLanguage: lang,
       isPartOf: { '@id': abs('/#website') },
+      about: { '@id': abs('/#author') },
+      mainEntity: { '@id': abs('/#author') },
+    },
+  ]);
+
+/** The appendix page: what to hire Alejandro for, and the hiring FAQ. */
+export const workGraph = (
+  path: string,
+  title: string,
+  description: string,
+  services: Service[],
+  faq: Array<{ q: string; a: string }>,
+) =>
+  graph([
+    websiteSchema,
+    personSchema,
+    businessNode(description, services),
+    {
+      '@type': 'WebPage',
+      '@id': `${abs(path)}#page`,
+      url: abs(path),
+      name: title,
+      description,
+      inLanguage: 'en',
+      isPartOf: { '@id': abs('/#website') },
       about: { '@id': abs('/#business') },
       mainEntity: { '@id': abs('/#business') },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: site.title, item: abs('/') },
+          { '@type': 'ListItem', position: 2, name: title, item: abs(path) },
+        ],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${abs(path)}#faq`,
+      mainEntity: faq.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: item.a },
+      })),
+    },
+  ]);
+
+/** Appendix B: the glossary, as a set of defined terms. Only ready entries are published. */
+export const glossaryGraph = (
+  path: string,
+  title: string,
+  description: string,
+  entries: Array<{ id: string; word: string; senses: string[] }>,
+) =>
+  graph([
+    websiteSchema,
+    personSchema,
+    {
+      '@type': 'DefinedTermSet',
+      '@id': `${abs(path)}#glossary`,
+      name: title,
+      description,
+      url: abs(path),
+      inLanguage: 'en',
+      creator: { '@id': abs('/#author') },
+      hasDefinedTerm: entries.map((e) => ({
+        '@type': 'DefinedTerm',
+        '@id': `${abs(path)}#${e.id}`,
+        name: e.word,
+        description: e.senses.join(' '),
+        url: `${abs(path)}#${e.id}`,
+        inDefinedTermSet: { '@id': `${abs(path)}#glossary` },
+      })),
     },
   ]);

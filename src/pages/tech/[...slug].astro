@@ -1,10 +1,12 @@
 ---
 import { render } from 'astro:content';
 import PostLayout from '../../layouts/Post.astro';
-import { getPosts } from '../../posts';
+import Redirect from '../../layouts/Redirect.astro';
+import { getPosts, getMovedPosts } from '../../posts';
 
+// Posts that moved to memfida.com keep their old URL as a redirect.
 export async function getStaticPaths() {
-  const posts = await getPosts('tech');
+  const posts = [...(await getPosts('tech')), ...(await getMovedPosts('tech'))];
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
@@ -12,6 +14,12 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 ---
 
-<PostLayout post={post}>
-  <Content />
-</PostLayout>
+{
+  post.data.movedTo ? (
+    <Redirect to={post.data.movedTo} title={post.data.title} />
+  ) : (
+    <PostLayout post={post}>
+      <Content />
+    </PostLayout>
+  )
+}

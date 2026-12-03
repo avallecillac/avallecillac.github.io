@@ -1,4 +1,5 @@
 import { site, streams } from '../site';
+import { readyEntries } from '../glossary';
 import { getAllPosts, getPosts, postPath, type Post } from '../posts';
 
 /**
@@ -65,24 +66,16 @@ export const GET = async () => {
       lastmod: newest(indexed),
       changefreq: 'weekly',
       priority: '1.0',
-      alternates: [
-        { lang: 'en', path: '/' },
-        { lang: 'es', path: '/es/' },
-      ],
     },
-    {
-      path: '/es/',
-      changefreq: 'monthly',
-      priority: '0.9',
-      alternates: [
-        { lang: 'en', path: '/' },
-        { lang: 'es', path: '/es/' },
-      ],
-    },
+    { path: '/work-with-me/', changefreq: 'monthly', priority: '0.9' },
     { path: '/about/', changefreq: 'yearly', priority: '0.5' },
   ];
 
+  // The glossary is listed once it has at least one finished entry.
+  if (readyEntries().length > 0) entries.push({ path: '/glossary/', changefreq: 'monthly', priority: '0.5' });
+
   for (const stream of streams) {
+    if (stream.external) continue;
     const streamPosts = (await getPosts(stream.collection)).filter((p) => !p.data.noindex);
     entries.push({
       path: stream.href,

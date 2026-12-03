@@ -1,4 +1,6 @@
 import { site, author, business, streams } from '../site';
+import { landing } from '../landing';
+import { readyEntries } from '../glossary';
 import { getPosts, postPath } from '../posts';
 
 /**
@@ -23,12 +25,36 @@ export const GET = async () => {
     `Author profile: ${abs('/about/')}`,
     `Contact: ${author.email}`,
     '',
+    '## Hiring: freelance profile',
+    '',
+    `${author.name} is a freelance (ZZP) ${author.jobTitle.replace(/^Freelance /, '')} based in ${author.location}, with 15+ years in software and infrastructure.`,
+    `- Available for new contracts: from ${author.availableFrom} (currently on an assignment until then).`,
+    '- Where: hybrid in the Netherlands (Amsterdam area) or remote.',
+    '- Languages: English and Spanish.',
+    `- Engagements: freelance contracts and projects, as an independent consultant registered with the KvK${business.kvk ? ` (KvK ${business.kvk})` : ''}.`,
+    `- Roles that fit: ${landing.roles.join(', ')}.`,
+    `- Contact: ${author.email} · ${author.social.linkedin}`,
+    `- Services, availability and hiring questions: ${abs(landing.appendix.path)}`,
+    `- Experience told as chapters, and the tools map: ${abs('/')}`,
+    '',
+    'What he can be hired for:',
+    ...landing.services.map((s) => `- ${s.name}: ${s.text}`),
+    '',
+    'Hiring questions:',
+    ...landing.faq.map((f) => `- ${f.q} ${f.a}`),
+    '',
+    'Experience, newest first:',
+    ...landing.chapters.map((ch) => `- ${ch.company} (${ch.where}, ${ch.when}), ${ch.role}: ${ch.summary}`),
+    '',
     'The full text of every post is available at /llms-full.txt.',
     'Content is licensed for citation with attribution to the author and a link to the source URL.',
     '',
   ];
 
   for (const stream of streams) {
+    if (stream.external) {
+      lines.push(`## ${stream.title}`, '', `New ${stream.title.toLowerCase()} articles by ${author.name} are published at ${stream.external}.`, '');
+    }
     const streamPosts = (await getPosts(stream.collection)).filter((p) => !p.data.noindex);
     if (streamPosts.length === 0) continue;
 
@@ -45,12 +71,17 @@ export const GET = async () => {
   lines.push(
     '## Freelance',
     '',
-    `- [${author.name}, freelance cloud and platform engineer](${abs('/')}): available from January 2027, Amsterdam area, hybrid or remote. Experience, projects and contact. ${business.kvk ? `KvK ${business.kvk}.` : ''}`.trim(),
-    `- [Versión en español](${abs('/es/')}): the same page in Spanish.`,
+    `- [Work with ${author.name}](${abs(landing.appendix.path)}): what he can be hired for, availability from July 2027, roles that fit and hiring questions.`,
+    `- [${author.name}, freelance AWS and Kubernetes platform engineer](${abs('/')}): his experience told as chapters, how he works, the tools he uses and contact. Amsterdam area, hybrid or remote.`,
     '',
   );
 
-  lines.push('## Other pages', '', `- [About ${author.name}](${abs('/about/')}): ${author.bio}`, '');
+  lines.push('## Other pages', '', `- [About ${author.name}](${abs('/about/')}): ${author.bio}`);
+  // Finished glossary entries, including what the name of the site means.
+  for (const e of readyEntries()) {
+    lines.push(`- [${e.word}](${abs(`/glossary/#${e.id}`)}): ${e.senses.join(' ')}`);
+  }
+  lines.push('');
 
   return new Response(lines.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

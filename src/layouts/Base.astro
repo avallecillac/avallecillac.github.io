@@ -1,6 +1,12 @@
 ---
 import { site, author, streams, localeFor } from '../site';
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '@fontsource-variable/caveat';
 import '../styles/global.css';
+import NowBadge from '../components/NowBadge.astro';
 
 export interface Props {
   title: string;
@@ -20,6 +26,8 @@ export interface Props {
   tags?: string[];
   /** Full-width page: the page lays out its own sections instead of the reading column. */
   wide?: boolean;
+  /** Link to this page in the other language, shown in the nav. */
+  otherLang?: { href: string; label: string; lang: string };
 }
 
 const {
@@ -36,17 +44,42 @@ const {
   section,
   tags = [],
   wide = false,
+  otherLang,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, site.url).href;
 const ogImageUrl = new URL(ogImage, site.url).href;
-const fullTitle = title === site.title ? title : `${title} · ${site.title}`;
+// The home page title stands alone; every other page carries the site name.
+const fullTitle = title === site.title || Astro.url.pathname === '/' ? title : `${title} · ${site.title}`;
 const path = Astro.url.pathname;
 ---
 
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      // Page turns: decide whether this navigation goes deeper into the book
+      // (the page turns away) or back towards the front (it turns back in).
+      // Order: home, Ficción and its stories, Work with me, Glossary, About.
+      (() => {
+        const order = (url) => {
+          const p = new URL(url, location.href).pathname;
+          if (p === '/') return 0;
+          if (p.startsWith('/ficcion/')) return p === '/ficcion/' ? 1 : 1.5;
+          if (p.startsWith('/tech/')) return 1.5;
+          if (p.startsWith('/work-with-me/')) return 2;
+          if (p.startsWith('/glossary/')) return 3;
+          if (p.startsWith('/about/')) return 4;
+          return 5;
+        };
+        window.addEventListener('pagereveal', (e) => {
+          const from = window.navigation?.activation?.from?.url;
+          if (e.viewTransition && from && order(location.href) < order(from)) {
+            e.viewTransition.types.add('back');
+          }
+        });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>{fullTitle}</title>
@@ -70,11 +103,10 @@ const path = Astro.url.pathname;
       )
     }
 
-    <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
     {
-      streams.map((stream) => (
+      streams.filter((stream) => !stream.external).map((stream) => (
         <link
           rel="alternate"
           type="application/rss+xml"
@@ -117,22 +149,45 @@ const path = Astro.url.pathname;
 
     <meta name="generator" content={Astro.generator} />
 
+    <script is:inline>
+      try {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      } catch (error) {
+        console.warn('Could not restore the saved theme.', error);
+      }
+    </script>
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} is:inline />}
   </head>
 
   <body>
     <header class="site-header">
       <div class="w">
-        <a class="site-title" href="/">{site.title}</a>
+        <span class="site-title-wrap">
+          <a class="site-title" href="/">{site.title}</a><a class="fn-mark" href="/glossary/#nazayuwe" aria-label={`What does ${site.title} mean?`}>†<span class="fn-tip" aria-hidden="true">what does it mean? →</span></a>
+        </span>
+        <NowBadge />
         <nav class="site-nav" aria-label="Main">
           {
-            streams.map((stream) => (
-              <a href={stream.href} aria-current={path.startsWith(stream.href) ? 'page' : undefined}>
-                {stream.label}
-              </a>
-            ))
+            streams.map((stream) =>
+              stream.external ? (
+                <a class="ext" href={stream.external} target="_blank" rel="noopener noreferrer">{stream.label}</a>
+              ) : (
+                <a href={stream.href} aria-current={path.startsWith(stream.href) ? 'page' : undefined}>
+                  {stream.label}
+                </a>
+              ),
+            )
           }
-          <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+          <a href="/work-with-me/" aria-current={path === '/work-with-me/' ? 'page' : undefined}>Work with me</a>
+          <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>The author</a>
+          {otherLang && <a href={otherLang.href} hreflang={otherLang.lang} lang={otherLang.lang}>{otherLang.label}</a>}
+          <button class="theme-toggle" type="button" aria-label="Change colour theme">
+            <span aria-hidden="true">☀</span>
+            <span class="theme-toggle-label">Light / dark</span>
+          </button>
         </nav>
       </div>
     </header>
@@ -141,13 +196,57 @@ const path = Astro.url.pathname;
       {wide ? <slot /> : <div class="wrap"><slot /></div>}
     </main>
 
+    <script is:inline>
+      // Tighten the pinned header once the page has scrolled.
+      (() => {
+        const header = document.querySelector('.site-header');
+        if (!header) return;
+        const update = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+      })();
+    </script>
+
     <footer class="site-footer">
       <div class="w">
-        <span>{author.name}</span>
+        <span>{author.name} · <a class="fn-foot" href="/glossary/#nazayuwe">{site.title}†</a> <span class="fn-foot-note">— † see the glossary</span></span>
+        <span class="back-matter"><a href="/about/">About the author</a> · <a href="/glossary/">Glossary</a></span>
         <span>
-          <a href={author.social.github}>GitHub</a> · <a href={author.social.linkedin}>LinkedIn</a> · <a href="/rss.xml">RSS</a>
+          <a href={author.social.github} target="_blank" rel="noopener noreferrer">GitHub</a> · <a href={author.social.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a> · <a href="/ficcion/rss.xml">RSS</a>
         </span>
       </div>
     </footer>
+    <script is:inline>
+      const themeToggle = document.querySelector('.theme-toggle');
+      const themeColor = window.matchMedia('(prefers-color-scheme: dark)');
+      const setThemeButton = (theme) => {
+        themeToggle.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+        themeToggle.querySelector('[aria-hidden]').textContent = theme === 'dark' ? '☾' : '☀';
+      };
+      const currentTheme = () => document.documentElement.dataset.theme || (themeColor.matches ? 'dark' : 'light');
+
+      setThemeButton(currentTheme());
+      themeToggle.addEventListener('click', () => {
+        const theme = currentTheme() === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        setThemeButton(theme);
+        try {
+          localStorage.setItem('theme', theme);
+        } catch (error) {
+          console.warn('Could not save the selected theme.', error);
+        }
+      });
+
+      document.querySelectorAll('a[href]').forEach((link) => {
+        const url = new URL(link.href, window.location.href);
+        if (!/^https?:$/.test(url.protocol) || url.origin === window.location.origin) return;
+
+        link.target = '_blank';
+        const rel = new Set(link.relList);
+        rel.add('noopener');
+        rel.add('noreferrer');
+        link.rel = [...rel].join(' ');
+      });
+    </script>
   </body>
 </html>

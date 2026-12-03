@@ -1,5 +1,8 @@
 ---
-import Landing from '../../components/Landing.astro';
+// The site is English-only now (Spanish lives in Ficción). The old Spanish
+// landing page sends visitors to the English one.
+import Redirect from '../../layouts/Redirect.astro';
+import { site } from '../../site';
 ---
 
-<Landing lang="es" />
+<Redirect to={new URL('/', site.url).href} title="Alejandro Vallecilla" />

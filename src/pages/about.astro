@@ -1,42 +1,89 @@
 ---
+/**
+ * About the author: the last page of the book, annotated and stuffed with
+ * things (after S. by J. J. Abrams and Doug Dorst). Copy lives in
+ * src/author.ts.
+ */
 import Base from '../layouts/Base.astro';
 import { author } from '../site';
+import { authorPage as a } from '../author';
 import { aboutGraph } from '../schema';
-
-const description = `${author.name} — ${author.jobTitle} in ${author.location}. Writes plain-language explanations of cloud and infrastructure, and fiction in Spanish.`;
 ---
 
-<Base title="About" description={description} schema={aboutGraph()}>
-  <h1>About</h1>
+<Base title={a.title} description={a.description} schema={aboutGraph()} wide>
+  <div class="w author">
+    <div class="author-desk">
+      <article class="author-page">
+        <p class="eyebrow">{a.eyebrow}</p>
+        <h1>{author.name}</h1>
+        {a.bio.map((p) => <p class="author-bio">{p}</p>)}
+        {a.notes.pencil && <p class="pencil author-note-pencil" style="--tilt:3deg">{a.notes.pencil}</p>}
+        {a.notes.ink && <p class="author-note-ink">{a.notes.ink}</p>}
+        <p class="folio">— {a.folio} —</p>
+      </article>
 
-  <div class="prose">
-    <p>
-      I'm <strong>{author.name}</strong>, a {author.jobTitle.toLowerCase()} based in {
-        author.location
-      }.
-    </p>
-    <p>
-      After more than ten years in the field I still struggle to explain to friends and family
-      what I actually do all day — they tend to leave the room either more confused than before,
-      or still convinced I mostly fix printers. (I do still fix printers, occasionally.) So this
-      site is my attempt at a more human way of explaining it.
-    </p>
-    <p>
-      I work mostly with AWS, cloud infrastructure, DevOps, Python, CI/CD, automation, Linux,
-      containers and serverless. I write about that in English, over in <a href="/tech/">Tech</a>.
-      I also write fiction in Spanish, which lives in <a href="/ficcion/">Ficción</a>.
-    </p>
+      <div class="inserts inserts-left">
+        <div class="insert date-card" style="--tilt:-5deg">
+          <p class="date-card-title">{a.card.title}</p>
+          <dl>
+            {
+              a.card.rows.map((row, i) => (
+                <div class:list={[{ next: row.next }]} style={`--stamp:${[-2, 1, -1, 2, 0][i % 5]}deg`}>
+                  <dt>{row.date}</dt>
+                  <dd>{row.what}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+        {
+          (a.photo || import.meta.env.DEV) && (
+            <figure class="insert polaroid" style="--tilt:4deg">
+              {a.photo ? <img src={a.photo} alt={a.photoAlt} /> : <div class="polaroid-empty">[ a photo ]</div>}
+              <figcaption>{a.photoCaption}</figcaption>
+            </figure>
+          )
+        }
+      </div>
 
-    <p>
-      I'm also available for freelance cloud and platform work from January 2027. The
-      <a href="/">home page</a> has the details.
-    </p>
-
-    <h2>Elsewhere</h2>
-    <ul>
-      <li><a href={`mailto:${author.email}`}>{author.email}</a></li>
-      <li><a href={author.social.linkedin} rel="me">LinkedIn</a></li>
-      <li><a href={author.social.github} rel="me">GitHub</a></li>
-    </ul>
+      <div class="inserts inserts-right">
+        {
+          a.postcard && (
+            <div class="insert postcard" style="--tilt:5deg">
+              <p class="postcard-text">{a.postcard}</p>
+              <div class="postcard-side" aria-hidden="true">
+                <span class="stamp">nazayuwe<br />†</span>
+                <span class="address-line" />
+                <span class="address-line" />
+              </div>
+            </div>
+          )
+        }
+        {
+          a.ticket.title && (
+            <div class="insert ticket" style="--tilt:-4deg">
+              <p class="ticket-kicker">{a.ticket.kicker}</p>
+              <p class="ticket-title">{a.ticket.title}</p>
+              <p class="ticket-detail">{a.ticket.detail}</p>
+            </div>
+          )
+        }
+        <div class="insert also-by" style="--tilt:3deg">
+          <p class="also-by-title">Also by the author</p>
+          <ul>
+            {
+              a.alsoBy.map((item) => (
+                <li>
+                  <a href={item.href} {...(item.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                    {item.label}
+                  </a>
+                  , {item.detail}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
   </div>
 </Base>

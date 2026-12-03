@@ -8,10 +8,15 @@ const isPublished = (post: Post) => import.meta.env.DEV || !post.data.draft;
 
 const newestFirst = (a: Post, b: Post) => b.data.date.valueOf() - a.data.date.valueOf();
 
-/** Published posts from one stream, newest first. */
+/** Published posts from one stream, newest first. Moved posts are left out. */
 export async function getPosts(collection: 'tech' | 'ficcion'): Promise<Post[]> {
-  const posts = await getCollection(collection, isPublished);
+  const posts = await getCollection(collection, (post) => isPublished(post) && !post.data.movedTo);
   return posts.sort(newestFirst);
+}
+
+/** Posts that now live on another site; their old URLs redirect there. */
+export async function getMovedPosts(collection: 'tech' | 'ficcion'): Promise<Post[]> {
+  return getCollection(collection, (post) => Boolean(post.data.movedTo));
 }
 
 /** Published posts from every stream, newest first. */

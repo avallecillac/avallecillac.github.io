@@ -38,13 +38,20 @@ const base = z.object({
   ogImage: z.string().startsWith('/').optional(),
   /** Keeps a page out of search results while leaving it reachable. */
   noindex: z.boolean().default(false),
+  /**
+   * The post now lives elsewhere (e.g. on memfida.com). Its old URL becomes a
+   * redirect there, and it drops out of listings, feeds, sitemap and llms.txt.
+   */
+  movedTo: z.string().url().optional(),
+  /** A red-pencil note shown beside the post in listings. Optional. */
+  note: z.string().optional(),
 });
 
 /** Checks that only make sense once the whole post is in view. */
 const validate = <T extends typeof base>(schema: T) =>
   schema.superRefine((data, ctx) => {
     // Drafts are allowed to be incomplete; published posts are not.
-    if (!data.draft && !data.description) {
+    if (!data.draft && !data.movedTo && !data.description) {
       ctx.addIssue({
         code: 'custom',
         path: ['description'],

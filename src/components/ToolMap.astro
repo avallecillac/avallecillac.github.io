@@ -1,0 +1,289 @@
+---
+/**
+ * The tools section as a star atlas. Every tool is a star; every category is a
+ * constellation around the pole star in the middle. The sky stays still until
+ * the visitor comes close: then the stars twinkle, the constellation lines are
+ * drawn in pencil, and a telescope crosshair follows the pointer. Opening a
+ * constellation pulls its stars into a ring around the centre, each with its
+ * name, while the rest of the sky drifts out and fades.
+ *
+ * Positions are worked out here at build time, so the atlas is plain HTML and
+ * SVG plus a small script. When the atlas is narrower than 760px the ring has
+ * no room for names, so the sky becomes a picture and a row of buttons below it
+ * opens each constellation as a plain list.
+ */
+interface Props {
+  center: string;
+  note: string;
+  categories: Array<{ id: string; label: string; items: string }>;
+  links: Array<{ from: string; to: string; via: string }>;
+}
+
+const { center, note, categories, links } = Astro.props;
+
+// The sky, in SVG user units, scaled to the container through percentages.
+const W = 1160;
+const H = 720;
+const cx = W / 2;
+const cy = H / 2;
+const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(3)}%`;
+const n = categories.length;
+
+// A small seeded random, so the sky is the same on every build.
+let seed = 11;
+const rnd = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+const placed = categories.map((cat, i) => {
+  const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+  const ccx = cx + Math.cos(angle) * 410;
+  const ccy = cy - 10 + Math.sin(angle) * 225;
+  const tools = cat.items.split(', ');
+  // Scatter the stars in an ellipse around the constellation's centre, never
+  // closer than 19 units to each other.
+  const a = 62 + tools.length * 1.5;
+  const b = 40 + tools.length;
+  const home: Array<{ x: number; y: number }> = [];
+  for (const _ of tools) {
+    let best = { x: ccx, y: ccy };
+    for (let tries = 0; tries < 60; tries++) {
+      const t = rnd() * Math.PI * 2;
+      const r = Math.sqrt(rnd());
+      const p = { x: ccx + Math.cos(t) * a * r, y: ccy + Math.sin(t) * b * r };
+      best = p;
+      if (home.every((q) => Math.hypot(q.x - p.x, q.y - p.y) > 19)) break;
+    }
+    home.push(best);
+  }
+  const bottom = Math.max(...home.map((p) => p.y));
+  // The constellation's lines: its stars in order of angle around the centre.
+  const order = home
+    .map((p, k) => ({ k, t: Math.atan2(p.y - ccy, p.x - ccx) }))
+    .sort((p, q) => p.t - q.t)
+    .map((p) => home[p.k]);
+  const line = order.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  // Opened, the stars stand on a ring around the centre, starting at the top.
+  // Names grow outwards: above the stars at the top, below at the bottom, and
+  // to the side everywhere else.
+  const stars = tools.map((name, k) => {
+    const t = -Math.PI / 2 + (k * 2 * Math.PI) / tools.length;
+    const fx = cx + Math.cos(t) * 300;
+    const fy = cy + Math.sin(t) * 235;
+    const c = Math.cos(t);
+    const side = Math.abs(c) < 0.26 ? (Math.sin(t) < 0 ? 'top' : 'bottom') : c > 0 ? 'right' : 'left';
+    // Out of the way while another constellation is open.
+    const ox = cx + (home[k].x - cx) * 1.38;
+    const oy = cy + (home[k].y - cy) * 1.38;
+    return { name, k, x: home[k].x, y: home[k].y, fx, fy, ox, oy, side, size: 3 + Math.round(rnd() * 3), tw: (2.6 + rnd() * 3).toFixed(2), twd: (-rnd() * 5).toFixed(2) };
+  });
+
+  return { ...cat, i, ccx, ccy, bottom, a, b, line, stars };
+});
+
+const byId = new Map(placed.map((c) => [c.id, c]));
+const linksFor = (id: string) =>
+  links
+    .filter((l) => l.from === id || l.to === id)
+    .map((l) => {
+      const other = byId.get(l.from === id ? l.to : l.from)!;
+      return { id: other.id, label: other.label, via: l.via };
+    });
+const total = placed.reduce((s, c) => s + c.stars.length, 0);
+---
+
+<div class="atlas" data-atlas>
+  <p class="at-note">{note}</p>
+
+  <div class="at-sky" style={`--ratio: ${W} / ${H}`}>
+    <div class="at-layer">
+      <svg class="at-lines" viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+        <g class="at-grat">
+          <ellipse cx={cx} cy={cy} rx="540" ry="320" />
+          <ellipse cx={cx} cy={cy} rx="360" ry="214" />
+          <ellipse cx={cx} cy={cy} rx="170" ry="100" />
+          <line x1={cx} y1="12" x2={cx} y2={H - 12} />
+          <line x1="20" y1={cy} x2={W - 20} y2={cy} />
+        </g>
+        {placed.map((c) => (
+          <polyline class="at-cline" data-cat={c.id} points={c.line} pathLength="1" />
+        ))}
+        {placed.map((c) => (
+          <g class="at-rays" data-cat={c.id}>
+            {c.stars.map((s) => (
+              <line x1={(cx + (s.fx - cx) * 0.52).toFixed(1)} y1={(cy + (s.fy - cy) * 0.52).toFixed(1)} x2={(cx + (s.fx - cx) * 0.94).toFixed(1)} y2={(cy + (s.fy - cy) * 0.94).toFixed(1)} pathLength="1" style={`--d:${700 + s.k * 30}ms`} />
+            ))}
+          </g>
+        ))}
+      </svg>
+
+      <div class="at-pole" style={`left:${pct(cx, W)};top:${pct(cy, H)}`} aria-hidden="true">
+        <svg viewBox="-13 -13 26 26" width="26" height="26"><path d="M0,-12 L2.5,-2.5 L12,0 L2.5,2.5 L0,12 L-2.5,2.5 L-12,0 L-2.5,-2.5 Z" /></svg>
+        <span>{center}</span>
+      </div>
+
+      <div class="at-stars" aria-hidden="true">
+        {placed.map((c) =>
+          c.stars.map((s) => (
+            <span
+              class="at-star"
+              data-cat={c.id}
+              data-side={s.side}
+              style={`--x:${pct(s.x, W)};--y:${pct(s.y, H)};--fx:${pct(s.fx, W)};--fy:${pct(s.fy, H)};--ox:${pct(s.ox, W)};--oy:${pct(s.oy, H)};--s:${s.size}px;--tw:${s.tw}s;--twd:${s.twd}s;--k:${s.k}`}
+            >
+              <i></i>
+              <b>{s.name}</b>
+            </span>
+          )),
+        )}
+      </div>
+
+      {placed.map((c) => (
+        <button
+          type="button"
+          class="at-con"
+          data-cat={c.id}
+          style={`left:${pct(c.ccx - c.a - 14, W)};top:${pct(c.ccy - c.b - 14, H)};width:${pct(2 * c.a + 28, W)};height:${pct(c.bottom - (c.ccy - c.b) + 22, H)}`}
+          aria-controls={`at-${c.id}`}
+          aria-expanded="false"
+        >
+          <span class="at-con-label">
+            <span class="at-con-name">{c.label}</span>
+            <span class="at-con-count">{c.stars.length} stars</span>
+          </span>
+        </button>
+      ))}
+
+      <div class="at-focus" aria-hidden="true">
+        {placed.map((c) => (
+          <div class="at-focus-c" data-cat={c.id}>
+            <p class="at-focus-count">{c.stars.length} tools</p>
+            <p class="at-focus-name">{c.label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <button type="button" class="at-back" hidden>← the whole sky</button>
+    <div class="at-hair" aria-hidden="true"><i class="h"></i><i class="v"></i><span></span></div>
+  </div>
+
+  <div class="at-index" role="group" aria-label="Constellations">
+    {placed.map((c) => (
+      <button type="button" data-cat={c.id} aria-controls={`at-${c.id}`} aria-expanded="false">
+        {c.label} <span>{c.stars.length}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="at-lists">
+    {placed.map((c) => (
+      <section class="at-list" id={`at-${c.id}`} data-cat={c.id} aria-label={c.label}>
+        <h3>{c.label} <span>{c.stars.length} tools</span></h3>
+        <ul>
+          {c.stars.map((s) => (
+            <li>{s.name}</li>
+          ))}
+        </ul>
+        {linksFor(c.id).length > 0 && (
+          <p class="at-joins">
+            {linksFor(c.id).map((l) => (
+              <button type="button" data-go={l.id}>→ {l.label}, via {l.via}</button>
+            ))}
+          </p>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <p class="sr-only" aria-live="polite" data-atlas-live></p>
+  <p class="sr-only">{total} tools in {placed.length} groups.</p>
+</div>
+
+<script>
+  for (const atlas of document.querySelectorAll<HTMLElement>('[data-atlas]')) {
+    const sky = atlas.querySelector<HTMLElement>('.at-sky')!;
+    const layer = atlas.querySelector<HTMLElement>('.at-layer')!;
+    const back = atlas.querySelector<HTMLButtonElement>('.at-back')!;
+    const hair = atlas.querySelector<HTMLElement>('.at-hair')!;
+    const read = hair.querySelector('span')!;
+    const live = atlas.querySelector<HTMLElement>('[data-atlas-live]')!;
+    const toggles = atlas.querySelectorAll<HTMLButtonElement>('.at-con, .at-index button');
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    let active: string | null = null;
+
+    const wake = () => atlas.classList.add('is-awake');
+    // Touch screens have no "coming close": wake when the sky scrolls into view.
+    new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting && !fine.matches) wake();
+      },
+      { threshold: 0.35 },
+    ).observe(sky);
+    sky.addEventListener('pointerenter', wake);
+
+    const label = (id: string) => atlas.querySelector(`.at-list[data-cat="${id}"] h3`)?.firstChild?.textContent?.trim() ?? id;
+
+    const open = (id: string | null, from?: HTMLElement) => {
+      active = id;
+      if (id) atlas.dataset.active = id;
+      else delete atlas.dataset.active;
+      atlas.classList.toggle('is-open', !!id);
+      atlas.querySelectorAll<HTMLElement>('[data-cat]').forEach((el) => el.classList.toggle('is-on', el.dataset.cat === id));
+      toggles.forEach((b) => b.setAttribute('aria-expanded', String(b.dataset.cat === id)));
+      back.hidden = !id;
+      layer.style.translate = '';
+      live.textContent = id ? `${label(id)} open` : 'All constellations';
+      // The button that opened it fades away; keep the keyboard somewhere useful.
+      if (id && from?.classList.contains('at-con')) back.focus();
+      if (!id && from === back) atlas.querySelector<HTMLButtonElement>('.at-con')?.focus();
+    };
+
+    toggles.forEach((b) =>
+      b.addEventListener('click', () => open(active === b.dataset.cat ? null : b.dataset.cat!, b)),
+    );
+    atlas.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => open(b.dataset.go!)));
+    back.addEventListener('click', () => open(null, back));
+    atlas.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && active) open(null, back);
+    });
+    // Clicking the empty sky closes it; the stars and their names don't.
+    sky.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (active && !t.closest('button, .at-star, .at-focus')) open(null);
+    });
+
+    // Hovering a star lights up its whole constellation.
+    atlas.querySelectorAll<HTMLElement>('.at-con').forEach((b) => {
+      b.addEventListener('pointerenter', () => atlas.dataset.hover = b.dataset.cat!);
+      b.addEventListener('pointerleave', () => delete atlas.dataset.hover);
+    });
+
+    // The telescope: a crosshair with a sky coordinate, and a slight parallax.
+    let frame = 0;
+    sky.addEventListener('pointermove', (e) => {
+      if (!fine.matches || calm.matches) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = sky.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        hair.style.setProperty('--hx', `${x}px`);
+        hair.style.setProperty('--hy', `${y}px`);
+        const ra = (x / r.width) * 24;
+        const dec = Math.round(90 - (y / r.height) * 180);
+        read.textContent = `RA ${String(Math.floor(ra)).padStart(2, '0')}h ${String(Math.floor((ra % 1) * 60)).padStart(2, '0')}m · DEC ${dec >= 0 ? '+' : '−'}${Math.abs(dec)}°`;
+        hair.classList.toggle('flip', x > r.width - 190);
+        if (!active) layer.style.translate = `${(-(x / r.width - 0.5) * 12).toFixed(1)}px ${(-(y / r.height - 0.5) * 8).toFixed(1)}px`;
+      });
+    });
+    sky.addEventListener('pointerleave', () => {
+      layer.style.translate = '';
+      hair.classList.remove('on');
+    });
+    sky.addEventListener('pointerover', () => fine.matches && !calm.matches && hair.classList.add('on'));
+  }
+</script>

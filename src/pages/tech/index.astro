@@ -1,29 +1,7 @@
 ---
-import Base from '../../layouts/Base.astro';
-import PostList from '../../components/PostList.astro';
-import { streamFor } from '../../site';
-import { getPosts } from '../../posts';
-import { streamGraph } from '../../schema';
-
-const stream = streamFor('tech');
-const posts = await getPosts('tech');
+// The tech writing lives on memfida.com now; /tech/ sends readers there.
+import Redirect from '../../layouts/Redirect.astro';
+import { techSite } from '../../site';
 ---
 
-<Base
-  title={stream.title}
-  description={stream.description}
-  lang={stream.lang}
-  wide
-  schema={streamGraph('tech', posts)}
->
-  <div class="w page-head">
-    <h1>{stream.title}</h1>
-    <p class="page-intro">
-      {stream.description} <a href="/tech/rss.xml">RSS</a>
-    </p>
-  </div>
-
-  <div class="w">
-    <PostList posts={posts} empty="Nothing published here yet." />
-  </div>
-</Base>
+<Redirect to={techSite} title="Tech" />

@@ -12,8 +12,10 @@ const { post } = Astro.props;
 const { title, description, date, updated, lang, tags, takeaways, ogImage, noindex } = post.data;
 
 const stream = streamFor(post.collection);
+const isStory = post.collection === 'ficcion';
 const minutes = readingTime(post);
-const related = await getRelated(post);
+// Stories only suggest other stories.
+const related = (await getRelated(post)).filter((other) => !isStory || other.collection === 'ficcion');
 const translations = await getTranslations(post);
 
 const card = ogImage ?? site.ogImage;
@@ -25,7 +27,7 @@ const t =
         keyPoints: 'Puntos clave',
         minRead: `${minutes} min de lectura`,
         updated: 'actualizado',
-        related: 'Sigue leyendo',
+        related: isStory ? 'Otros relatos' : 'Sigue leyendo',
         alsoIn: 'También disponible en',
         by: 'Por',
       }
@@ -56,13 +58,13 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
   tags={tags}
   wide
 >
-  <article class="article">
-    <header class="post-header">
-      <div class="wrap">
+  <article class:list={['article', { story: isStory }]}>
+    <header class="post-header wrap">
       <nav class="breadcrumbs" aria-label="Breadcrumb">
         <a href="/">{site.title}</a> <span aria-hidden="true">›</span> <a href={stream.href}>{stream.label}</a>
       </nav>
       <h1>{title}</h1>
+      {isStory && description && <p class="dek">{description}</p>}
       <div class="post-meta">
         <span>{t.by} <a href="/about/" rel="author">{author.name}</a></span>
         <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
@@ -74,7 +76,7 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
           )
         }
         <span>{t.minRead}</span>
-        {tags.map((tag) => <span class="tag">{tag}</span>)}
+        {!isStory && tags.map((tag) => <span class="tag">{tag}</span>)}
       </div>
 
       {
@@ -89,26 +91,26 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
           </p>
         )
       }
-      </div>
+      {isStory && <div class="fleuron" aria-hidden="true" />}
     </header>
 
     <div class="wrap">
-    {
-      takeaways.length > 0 && (
-        <aside class="takeaways" aria-labelledby="takeaways-heading">
-          <h2 id="takeaways-heading">{t.keyPoints}</h2>
-          <ul>
-            {takeaways.map((point) => (
-              <li>{point}</li>
-            ))}
-          </ul>
-        </aside>
-      )
-    }
+      {
+        !isStory && takeaways.length > 0 && (
+          <aside class="takeaways" aria-labelledby="takeaways-heading">
+            <h2 id="takeaways-heading">{t.keyPoints}</h2>
+            <ul>
+              {takeaways.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
 
-    <div class="prose">
-      <slot />
-    </div>
+      <div class="prose">
+        <slot />
+      </div>
     </div>
   </article>
 
@@ -116,17 +118,18 @@ const langName = (code: string) => (code === 'es' ? 'Español' : 'English');
     related.length > 0 && (
       <nav class="related w" aria-labelledby="related-heading">
         <h2 id="related-heading">{t.related}</h2>
-        <ul class="cards">
+        <ol class="toc">
           {related.map((other) => (
             <li>
-              <a class="card-link" href={postPath(other)} lang={other.data.lang}>
-                <h3>{other.data.title}</h3>
-                {other.data.description && <p>{other.data.description}</p>}
-                <span class="more" aria-hidden="true">→</span>
+              <a class="toc-item margin-row" href={postPath(other)} lang={other.data.lang}>
+                <span class="main">
+                  <span class="toc-title">{other.data.title}</span>
+                  {other.data.description && <span class="toc-desc">{other.data.description}</span>}
+                </span>
               </a>
             </li>
           ))}
-        </ul>
+        </ol>
       </nav>
     )
   }

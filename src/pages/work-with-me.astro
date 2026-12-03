@@ -1,0 +1,82 @@
+---
+/**
+ * The appendix: the practical side of the site, kept out of the story on the
+ * home page. What Alejandro can be hired for, roles that fit, and the hiring
+ * FAQ. This is the page to link from CVs and recruiter messages; the copy
+ * lives in src/landing.ts next to the rest of the landing copy.
+ */
+import Base from '../layouts/Base.astro';
+import { author } from '../site';
+import { landing as c } from '../landing';
+import { workGraph } from '../schema';
+
+const w = c.appendix;
+---
+
+<Base
+  title={w.title}
+  description={w.description}
+  schema={workGraph(w.path, w.title, w.description, c.services, c.faq)}
+  wide
+>
+  <div class="w">
+    <header class="page-head margin-row">
+      <div class="main">
+        <p class="eyebrow">{w.eyebrow}</p>
+        <h1>{w.heading}</h1>
+        {w.intro.map((p) => <p class="page-intro">{p}</p>)}
+      </div>
+      <aside class="side availability">
+        <p class="k">{c.availableLabel}</p>
+        <p class="v">{c.availableWhen}</p>
+        <p class="v2">{c.availableWhere}</p>
+        <a class="btn" href={`mailto:${author.email}`}>{c.write}</a>
+      </aside>
+    </header>
+
+    <section class="s" aria-labelledby="services-heading">
+      <div class="s-head">
+        <h2 id="services-heading">{c.servicesHeading}</h2>
+        <p class="pencil">{c.servicesNote}</p>
+      </div>
+      <ul class="services">
+        {
+          c.services.map((service) => (
+            <li>
+              <h3>{service.name}</h3>
+              <p>{service.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="roles">
+        <span class="roles-k">Roles that fit:</span> {c.roles.join(' · ')}
+      </p>
+    </section>
+
+    <section class="s" aria-labelledby="faq-heading">
+      <div class="s-head"><h2 id="faq-heading">{c.faqHeading}</h2></div>
+      <dl class="faq">
+        {
+          c.faq.map((item) => (
+            <div class="margin-row">
+              <dt class="side">{item.q}</dt>
+              <dd class="main">{item.a}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section class="s contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">{c.contactHeading[0]}<em>{c.contactHeading[1]}</em></h2>
+      <p class="pencil">{c.contactNote}</p>
+      <p class="contact-text">{c.contactText}</p>
+      <div class="btns">
+        <a class="btn" href={`mailto:${author.email}`}>{author.email}</a>
+        <a class="btn ghost" href={author.social.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+      </div>
+      <p class="back-link"><a href="/">{w.backToStory}</a></p>
+    </section>
+  </div>
+</Base>

@@ -1,16 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, author, business, formatDate } from '../site';
-import { getPosts, postPath } from '../posts';
-import { landing, type LandingLang } from '../landing';
+import ToolMap from './ToolMap.astro';
+import { author, business } from '../site';
+import { landing as c } from '../landing';
 import { landingGraph } from '../schema';
 
-interface Props {
-  lang: LandingLang;
-}
-
-const c = landing[Astro.props.lang];
-const posts = (await getPosts('tech')).filter((p) => p.data.lang === 'en').slice(0, 2);
+const r = c.reader;
 const details = [
   business.tradeName,
   business.kvk && `${c.kvk} ${business.kvk}`,
@@ -18,125 +13,241 @@ const details = [
   business.address,
 ].filter(Boolean);
 
-// Headline splits at its first comma so the second half can carry the accent colour.
-const comma = c.title.indexOf(', ');
-const titleLead = comma < 0 ? c.title : c.title.slice(0, comma + 1);
-const titleTail = comma < 0 ? '' : c.title.slice(comma + 2);
-const [when, where] = c.availability.split(' · ');
+// Chapters are numbered from the oldest job, in Roman numerals.
+const roman = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][n - 1] ?? String(n);
+const chapters = c.chapters.map((ch, i) => ({
+  ...ch,
+  num: roman(c.chapters.length - i),
+  dialogId: `chapter-${ch.id}`,
+  newer: c.chapters[i - 1],
+  older: c.chapters[i + 1],
+}));
 
-// The first sentence of the Beyond the CV text is pulled out as the quote.
-const cut = c.human[0].indexOf('. ');
-const quote = c.human[0].slice(0, cut + 1);
-const humanRest = [c.human[0].slice(cut + 2), ...c.human.slice(1)];
-const toolCount = c.tooling.reduce((n, t) => n + t.items.split(', ').length, 0);
-const other = c.lang === 'en' ? 'es' : 'en';
+// Each margin note leans a little differently, like it was written by hand.
+const tilt = (i: number) => [-2, 1.5, -1, 2, -1.5, 1][i % 6];
 ---
 
 <Base
-  title={site.title}
+  title={c.title}
   description={c.metaDescription}
   lang={c.lang}
-  schema={landingGraph(c.lang, c.path, c.metaDescription)}
-  alternates={[{ lang: other, path: c.otherPath }]}
+  schema={landingGraph(c.lang, c.path, c.metaDescription, c.services)}
   wide
 >
-  <div class="w hero">
-    <div class="head">
-      <p class="eyebrow">{c.ui.label}</p>
-      <h1>{titleLead} {titleTail && <em>{titleTail}</em>}</h1>
-    </div>
-    <div class="intro">{c.intro.map((p) => <p>{p}</p>)}</div>
-    <aside class="side">
-      <p class="k">{c.ui.available}</p>
-      <p class="v">{when}</p>
-      <p class="v2">{where}</p>
-      <a class="btn" href={`mailto:${author.email}`}>{c.ui.write}</a>
-      <a class="btn ghost" href={author.social.linkedin} rel="me">LinkedIn</a>
-      <a class="lang-link" href={c.otherPath} hreflang={other} lang={other}>{c.otherLabel}</a>
-    </aside>
-  </div>
+  <div class="w">
+    <section class="hero margin-row">
+      <h1 class="main">
+        {c.headline[0]}{c.headlineHref ? (
+          <a class="memfida-link" href={c.headlineHref} target="_blank" rel="noopener noreferrer">
+            {c.headline[1]}
+          </a>
+        ) : <em>{c.headline[1]}</em>}{c.headline[2]}
+      </h1>
+      {/* Right of the headline: availability at the top, under the menu; the
+          pencil note at the bottom, next to the memfida.com line. */}
+      <div class="side hero-side">
+        <aside class="availability">
+          <p class="k">{c.availableLabel}</p>
+          <p class="v">{c.availableWhen}</p>
+          <p class="v2">{c.availableWhere}</p>
+          <a class="btn" href={`mailto:${author.email}`}>{c.write}</a>
+          <a class="work-link" href={c.appendix.path}>{c.appendix.link}</a>
+        </aside>
+        <p class="pencil" style="--tilt:-3deg">{c.headlineNote}</p>
+      </div>
+    </section>
 
-  <section class="s w">
-    <div class="s-head"><h2>{c.experienceHeading}</h2></div>
-    <ol class="jobs">
-      {
-        c.experience.map((job) => (
-          <li class="job">
-            <h3>{job.employer}</h3>
-            <p>{job.story}</p>
-          </li>
-        ))
-      }
-    </ol>
-    <details class="tooling">
-      <summary>
-        <span class="t-title">{c.toolingHeading}</span>
-        <span class="t-count">{toolCount}</span>
-        <span class="t-chev" aria-hidden="true"></span>
-      </summary>
-      <div class="t-groups">
+    <section class="intro">
+      <div class="intro-text">{c.intro.map((p) => <p>{p}</p>)}</div>
+    </section>
+
+    <section class="s" aria-labelledby="chapters-heading">
+      <div class="s-head">
+        <h2 id="chapters-heading">{c.chaptersHeading}</h2>
+        <p class="pencil">{c.chaptersNote}</p>
+      </div>
+      {/* The manuscript: each chapter is a loose sheet on the desk. */}
+      <ol class="chapters">
         {
-          c.tooling.map((t) => (
-            <div class="t-group">
-              <h3>{t.label}</h3>
-              <ul class="chips">{t.items.split(', ').map((item) => <li>{item}</li>)}</ul>
+          chapters.map((ch, i) => (
+            <li>
+              <button
+                class="chapter"
+                type="button"
+                data-open={ch.dialogId}
+                aria-haspopup="dialog"
+                style={`--tilt:${[-1.2, 0.8, -0.5, 1.1, -0.9, 0.6][i % 6]}deg`}
+              >
+                <span class="dog-ear" aria-hidden="true" />
+                <span class="eyebrow">{r.chapter} {ch.num} · {ch.when}</span>
+                <span class="ch-company">{ch.company} · {ch.where}</span>
+                <span class="ch-title">{ch.title}</span>
+                <span class="ch-summary">{ch.summary}</span>
+                {ch.cover && <span class="pencil" style={`--tilt:${tilt(i + 1)}deg`}>{ch.cover}</span>}
+                <span class="ch-foot">
+                  <span class="ch-open">{r.read} →</span>
+                  <span class="folio">— {i + 1} —</span>
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="appendix-note"><a class="pencil" href={c.appendix.path} style="--tilt:-2deg">{c.appendix.note}</a></p>
+    </section>
+
+    <section class="s" aria-labelledby="work-heading">
+      <div class="s-head"><h2 id="work-heading">{c.workHeading}</h2></div>
+      <div class="lines">
+        {
+          c.work.map((line, i) => (
+            <div class="margin-row">
+              <p class="main">{line.text}</p>
+              {line.note && <p class="pencil side" style={`--tilt:${tilt(i)}deg`}>{line.note}</p>}
             </div>
           ))
         }
       </div>
-    </details>
-  </section>
+    </section>
 
-  <section class="s w">
-    <div class="s-head"><h2>{c.projectsHeading}</h2></div>
-    <ul class="projects">
-      {
-        c.projects.map((p) => (
-          <li><h3>{p.name}</h3><p>{p.text}</p></li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <div class="band">
-    <section class="s w">
-      <div class="s-head"><h2>{c.humanHeading}</h2></div>
-      <div class="beyond">
-        <p class="quote">{quote}</p>
-        <div class="rest">{humanRest.map((p) => <p>{p}</p>)}</div>
+    <section class="s" aria-labelledby="tools-heading">
+      <div class="s-head">
+        <h2 id="tools-heading">{c.toolingHeading}</h2>
+        <p class="s-intro">{c.toolingIntro}</p>
       </div>
+      <ToolMap center={c.toolingCenter} note={c.toolingNote} categories={c.tooling} links={c.toolLinks} />
+    </section>
+
+    <section class="s" aria-labelledby="off-heading">
+      <div class="s-head margin-row">
+        <div class="main">
+          <h2 id="off-heading">{c.offHeading}</h2>
+          <p class="s-intro">{c.offIntro}</p>
+        </div>
+        {import.meta.env.DEV && <p class="pencil side end" style="--tilt:-2deg">{c.offNote}</p>}
+      </div>
+      <ul class="index-cards">
+        {
+          c.off.map((thing, i) => (
+            <li class="index-card" style={`--tilt:${[-0.6, 0.5, -0.3, 0.7, -0.5, 0.4][i % 6]}deg`}>
+              <p class="ic-label">{thing.label}</p>
+              <p class="ic-stat">{thing.stat}</p>
+              <p class="ic-text">{thing.text}</p>
+              {thing.note && (
+                <p class="pencil">
+                  {thing.href ? (
+                    <a href={thing.href}>{thing.note}</a>
+                  ) : thing.note}
+                </p>
+              )}
+            </li>
+          ))
+        }
+        {
+          import.meta.env.DEV && (
+            <li class="index-card add">
+              <p class="pencil">{r.addAnother}</p>
+              <p>{r.addAnotherHint}</p>
+            </li>
+          )
+        }
+      </ul>
+      <p class="appendix-note"><a class="pencil" href="/about/" style="--tilt:-2deg">more about the author, at the back of the book →</a></p>
+    </section>
+
+    <section class="s contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">{c.contactHeading[0]}<em>{c.contactHeading[1]}</em></h2>
+      <p class="pencil">{c.contactNote}</p>
+      <p class="contact-text">{c.contactText}</p>
+      <div class="btns">
+        <a class="btn" href={`mailto:${author.email}`}>{author.email}</a>
+        <a class="btn ghost" href={author.social.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+      </div>
+      <p class="details">{details.join(' · ')}</p>
     </section>
   </div>
 
-  <section class="s w">
-    <div class="s-head"><h2>{c.workHeading}</h2></div>
-    <div class="work">{c.work.map((p) => <p>{p}</p>)}</div>
-  </section>
-
-  <section class="s w">
-    <div class="s-head"><h2>{c.postsHeading}</h2></div>
-    <div class="posts">
-      {
-        posts.map((post) => (
-          <a class="post-card" href={postPath(post)}>
-            <span class="d">{formatDate(post.data.date, c.lang)}</span>
-            <h3>{post.data.title}</h3>
-            {post.data.description && <p>{post.data.description}</p>}
-          </a>
-        ))
-      }
-    </div>
-    <p class="streams">{c.postsNote && <>{c.postsNote} </>}<a href="/tech/">Tech</a> · <a href="/ficcion/">Ficción</a></p>
-  </section>
-
-  <section class="s w contact">
-    <div class="s-head"><h2>{c.contactHeading}</h2></div>
-    <p>{c.contactText}</p>
-    <div class="btns">
-      <a class="btn" href={`mailto:${author.email}`}>{author.email}</a>
-      <a class="btn ghost" href={author.social.linkedin} rel="me">LinkedIn</a>
-    </div>
-  </section>
-
-  <div class="w"><p class="streams">{details.join(' · ')}</p></div>
+  {
+    chapters.map((ch) => (
+      <dialog class="reader" id={ch.dialogId} aria-labelledby={`${ch.dialogId}-title`} lang={c.lang}>
+        <article class="page">
+          <div class="page-shade" aria-hidden="true" />
+          <header class="page-top">
+            <p class="eyebrow">
+              {r.chapter} {ch.num} · {ch.where} · {ch.when}
+            </p>
+            <button class="icon-btn" type="button" data-close aria-label={r.close}>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M3 3l10 10M13 3L3 13" />
+              </svg>
+            </button>
+          </header>
+          <h2 id={`${ch.dialogId}-title`}>{ch.title}</h2>
+          <p class="page-sub">
+            {ch.company}, {ch.role}
+          </p>
+          <div class="lines">
+            {ch.lines.map((line, i) => (
+              <>
+              {line.section && <h3 class="line-section">{line.section}</h3>}
+              <div class="margin-row">
+                <p class="main">{line.text}</p>
+                {line.note && <p class="pencil side" style={`--tilt:${tilt(i)}deg`}>{line.note}</p>}
+              </div>
+              </>
+            ))}
+          </div>
+          <footer class="page-nav">
+            {ch.newer ? (
+              <button type="button" class="turn" data-open={`chapter-${ch.newer.id}`}>← {ch.newer.company}</button>
+            ) : (
+              <span class="turn off">← {r.newer}</span>
+            )}
+            <span class="folio">
+              — {ch.num} —
+            </span>
+            {ch.older ? (
+              <button type="button" class="turn" data-open={`chapter-${ch.older.id}`}>{ch.older.company} →</button>
+            ) : (
+              <span class="turn off">{r.older} →</span>
+            )}
+          </footer>
+        </article>
+      </dialog>
+    ))
+  }
 </Base>
+
+<script>
+  // Chapters open as modal dialogs. Opening one from inside another turns the
+  // page: the current one closes and the next one plays its entrance again.
+  const open = (id: string) => {
+    const next = document.getElementById(id);
+    if (!(next instanceof HTMLDialogElement)) return;
+    document.querySelectorAll<HTMLDialogElement>('dialog.reader[open]').forEach((d) => d.close());
+    next.showModal();
+    next.scrollTop = 0;
+    history.replaceState(null, '', `#${id}`);
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-open]').forEach((el) =>
+    el.addEventListener('click', () => open(el.dataset.open!)),
+  );
+
+  document.querySelectorAll<HTMLDialogElement>('dialog.reader').forEach((dialog) => {
+    dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+    // A click on the backdrop lands on the dialog itself, not on the page.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      if (!document.querySelector('dialog.reader[open]')) {
+        history.replaceState(null, '', location.pathname + location.search);
+        document.querySelector<HTMLElement>(`[data-open="${dialog.id}"].chapter`)?.focus();
+      }
+    });
+  });
+
+  // A shared link to #chapter-<id> opens that chapter.
+  if (location.hash.startsWith('#chapter-')) open(location.hash.slice(1));
+</script>
