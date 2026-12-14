@@ -18,7 +18,7 @@ export const author = {
   name: 'Alejandro Vallecilla',
   jobTitle: 'Freelance AWS Cloud & Kubernetes Platform Engineer',
   location: 'Amsterdam, The Netherlands',
-  email: 'avallecillac@gmail.com',
+  email: 'avallecilla@nazayuwe.com',
   bio: 'Freelance cloud and platform engineer with 15+ years in software and infrastructure: AWS, Kubernetes, platform engineering, infrastructure as code, SRE and FinOps.',
   url: 'https://nazayuwe.com/about/',
   /** Languages he works in (BCP 47). */

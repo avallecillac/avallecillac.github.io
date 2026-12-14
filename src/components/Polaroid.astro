@@ -1,0 +1,13 @@
+---
+/** A photo tucked into the book: square crop, white border, handwritten caption. */
+interface Props {
+  photo: { src: string; alt: string; caption?: string; position?: string };
+  tilt?: number;
+}
+const { photo, tilt = 0 } = Astro.props;
+---
+
+<figure class="insert polaroid" style={`--tilt:${tilt}deg`}>
+  <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" style={photo.position ? `object-position:${photo.position}` : undefined} />
+  {photo.caption && <figcaption>{photo.caption}</figcaption>}
+</figure>

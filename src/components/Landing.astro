@@ -66,27 +66,31 @@ const tilt = (i: number) => [-2, 1.5, -1, 2, -1.5, 1][i % 6];
         <h2 id="chapters-heading">{c.chaptersHeading}</h2>
         <p class="pencil">{c.chaptersNote}</p>
       </div>
-      {/* The manuscript: each chapter is a loose sheet on the desk. */}
-      <ol class="chapters">
+      {/* The shelf: each chapter is a book in a typographic jacket, standing on
+          floating shelves lit from underneath by an LED strip. */}
+      <ol class="chapters shelf">
         {
           chapters.map((ch, i) => (
-            <li>
-              <button
-                class="chapter"
-                type="button"
-                data-open={ch.dialogId}
-                aria-haspopup="dialog"
-                style={`--tilt:${[-1.2, 0.8, -0.5, 1.1, -0.9, 0.6][i % 6]}deg`}
-              >
-                <span class="dog-ear" aria-hidden="true" />
-                <span class="eyebrow">{r.chapter} {ch.num} · {ch.when}</span>
-                <span class="ch-company">{ch.company} · {ch.where}</span>
-                <span class="ch-title">{ch.title}</span>
-                <span class="ch-summary">{ch.summary}</span>
-                {ch.cover && <span class="pencil" style={`--tilt:${tilt(i + 1)}deg`}>{ch.cover}</span>}
-                <span class="ch-foot">
-                  <span class="ch-open">{r.read} →</span>
-                  <span class="folio">— {i + 1} —</span>
+            <li style={`--h:${[31, 29.5, 30.5, 28.75, 30.75, 29.25][i % 6]}rem`}>
+              <button class="chapter book" type="button" data-open={ch.dialogId} aria-haspopup="dialog">
+                <span class="book-board" aria-hidden="true" />
+                <span class="book-pages" aria-hidden="true" />
+                {ch.cover && <span class="book-slip">{ch.cover}</span>}
+                <span class="jacket">
+                  <span class="jacket-num">{r.chapter} {ch.num}</span>
+                  <span class="jacket-mid">
+                    <span class="jacket-title">{ch.title}</span>
+                    <span class="jacket-rule" aria-hidden="true" />
+                    <span class="jacket-summary">{ch.summary}</span>
+                  </span>
+                  <span class="jacket-foot">
+                    <span class="jacket-company">{ch.company}</span>
+                    <span class="jacket-where">{ch.where}&nbsp;· {ch.when}</span>
+                    <span class="jacket-open">
+                      <span class="ch-open">{r.read} →</span>
+                      <span class="folio">— {i + 1} —</span>
+                    </span>
+                  </span>
                 </span>
               </button>
             </li>
@@ -94,20 +98,6 @@ const tilt = (i: number) => [-2, 1.5, -1, 2, -1.5, 1][i % 6];
         }
       </ol>
       <p class="appendix-note"><a class="pencil" href={c.appendix.path} style="--tilt:-2deg">{c.appendix.note}</a></p>
-    </section>
-
-    <section class="s" aria-labelledby="work-heading">
-      <div class="s-head"><h2 id="work-heading">{c.workHeading}</h2></div>
-      <div class="lines">
-        {
-          c.work.map((line, i) => (
-            <div class="margin-row">
-              <p class="main">{line.text}</p>
-              {line.note && <p class="pencil side" style={`--tilt:${tilt(i)}deg`}>{line.note}</p>}
-            </div>
-          ))
-        }
-      </div>
     </section>
 
     <section class="s" aria-labelledby="tools-heading">
@@ -161,7 +151,7 @@ const tilt = (i: number) => [-2, 1.5, -1, 2, -1.5, 1][i % 6];
       <p class="contact-text">{c.contactText}</p>
       <div class="btns">
         <a class="btn" href={`mailto:${author.email}`}>{author.email}</a>
-        <a class="btn ghost" href={author.social.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
+        <a class="btn linkedin" href={author.social.linkedin} target="_blank" rel="me noopener noreferrer">LinkedIn</a>
       </div>
       <p class="details">{details.join(' · ')}</p>
     </section>

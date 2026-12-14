@@ -32,19 +32,23 @@ export const glossary = {
   heading: 'Glossary',
   title: 'Glossary',
   description: 'Words this site uses, and what they mean to Alejandro Vallecilla, starting with nazayuwe.',
-  intro: '[A line on what this glossary is. For example: the words behind this site, and what they mean to me.]',
+  intro: 'The words behind this site, and what they mean to me.',
   note: 'more words as the book goes on',
   entries: [
     {
       id: 'nazayuwe',
       word: 'nazayuwe',
-      pronunciation: '/[how it sounds]/',
-      partOfSpeech: '[n.]',
-      origin: '[Where the word comes from: a language, a place, a person.]',
-      senses: ['[What it means.]', '[Why your company carries this name.]'],
-      example: '[An example sentence, or the moment you chose the name.]',
-      note: '[a margin note, e.g. how people usually say it wrong]',
-      ready: false,
+      pronunciation: '/na·sa·YU·we/',
+      partOfSpeech: 'n.',
+      origin: 'Nasayuwe (Nasa Yuwe), the language of the Nasa people in the region of Cauca, Colombia.',
+      senses: [
+        'The indigenous language of the Nasa people of Cauca, Colombia, literally “the language of the people”.',
+        'The language I was exposed to growing up in Cali. As a child I could speak a few sentences and understand the language. It inspired the name of this site.',
+      ],
+      example:
+        'Years later, an old friend reminded me how well I used to speak it. By then I had moved back to Medellín, and the language was gone.',
+      note: 'I could once speak it. Now I have lost it.',
+      ready: true,
     },
   ] as GlossaryEntry[],
 };

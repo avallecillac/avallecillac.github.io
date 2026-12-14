@@ -140,11 +140,12 @@ export const landing: Landing = {
   metaDescription:
     'Freelance AWS and Kubernetes platform engineer (ZZP) in Amsterdam. 15+ years in cloud, DevOps, SRE and FinOps. Available for new contracts from July 2027.',
   intro: [
-    "I'm Alejandro, a software engineer specialized in cloud and platform engineering. My journey started in 2010 as a Java developer, made my way to full-stack development, moved to AWS and cloud native architectures: serverless, event-driven, container platforms like Kubernetes.",
-    "From January 2027 I work as an independent consultant (ZZP'er). My first engagement runs through the first half of 2027, so I can take on new work from July 2027. Rather than a menu of services, here is what I have done, how I work and who I am beyond the professional facade.",
+    "I'm Alejandro, a software engineer specialized in cloud and platform engineering. My journey started in 2010 as a Java developer, made my way to full-stack development, moved in 2016 to AWS and cloud native architectures: serverless, event-driven, and container platforms like Kubernetes.",
+    "From January 2027, I work as an independent consultant (ZZP'er). My first engagement runs through the first half of 2027 as an AWS Cloud enablement engineer. Rather than a menu of services, here is what I have done, how I work and who I am beyond the professional facade.",
+    "I've decided to make my personal website as truthful and transparent as possible, sharing both my professional journey and personal interests. My passion for reading and the cathartic effect of writing inspired the design and content of this site.",
   ],
   servicesHeading: 'What you can hire me for',
-  servicesNote: 'contracts first, projects too',
+  servicesNote: 'contracts and project based engagements',
   // Every line traces to cv-builder docs/FACTS.md.
   services: [
     { name: 'AWS cloud engineering & architecture', text: 'Landing zones and multi-account AWS Organizations, networking with Transit Gateway, serverless and event-driven systems, and the infrastructure under data platforms.' },
@@ -175,7 +176,8 @@ export const landing: Landing = {
     description:
       'Freelance AWS, Kubernetes and platform engineering, SRE and FinOps from Amsterdam: what Alejandro Vallecilla can be hired for, availability from July 2027, and how to start.',
     intro: [
-      "The story is on the front page. This is the practical part: what you can hire me for, when, and how we'd start.",
+      "My story is on the front page. This is the practical part: what you can hire me for, when, and how we'd start.",
+      "I am hands-on engineer in principle. I enjoy the whole lifecycle of building and maintaining cloud and platform infrastructure: from design and implementation to operating, monitoring and optimizing costs.",
     ],
     link: 'Working with me →',
     note: 'the practical bits are in the appendix →',
@@ -184,11 +186,11 @@ export const landing: Landing = {
   faq: [
     { q: 'When are you available?', a: 'For new work from July 2027. Until then I am on an assignment as AWS Cloud Engineer at ANWB.' },
     { q: 'Where do you work?', a: 'From Amsterdam: hybrid anywhere in the Netherlands, or remote. I work in English or Spanish.' },
-    { q: 'How do you work with clients?', a: "As an independent consultant (ZZP'er) registered with the Dutch Chamber of Commerce (KvK), on freelance contracts and on projects. I am hands-on: I write the Terraform, the Helm charts and the Python myself." },
+    { q: 'How do you work with clients?', a: "As an independent consultant (ZZP'er) registered with the Dutch Chamber of Commerce (KvK), on freelance contracts and on projects." },
     { q: 'Which roles fit?', a: 'AWS cloud engineer, Kubernetes or platform engineer, cloud or platform architect, DevOps engineer, site reliability engineer (SRE), and FinOps work on AWS.' },
-    { q: 'How do I reach you?', a: 'By email at avallecillac@gmail.com or on LinkedIn. Tell me what you are building and when you need someone.' },
+    { q: 'How do I reach you?', a: 'By email at avallecilla@nazayuwe.com or on LinkedIn. Tell me what you are building and when you need someone.' },
   ],
-  chaptersHeading: 'Chapters',
+  chaptersHeading: 'My working journey',
   chaptersNote: "open one, there's more inside",
   chapters: [
     {
@@ -200,7 +202,7 @@ export const landing: Landing = {
       title: 'Keeping an online shop running on Black Fridays',
       summary:
         'As tech lead of seven engineers I ran the EKS clusters behind the e-commerce platform of a major Dutch supermarket chain, and kept 50–60 AWS accounts about 30% cheaper.',
-      cover: 'Mission critical platforms ✓',
+      cover: 'Mission critical platforms',
       lines: [
         { section: 'The platform', text: 'For over 5 years I maintained mission-critical AWS environments and Kubernetes platforms 24/7. ', note: 'Tech lead of 7 engineers team' },
         { text: 'I ran the EKS clusters behind the whole e-commerce platform of a major Dutch supermarket chain, with high request volumes and on-call duty through Christmas and Black Friday.', note: 'yes, also on Christmas' },
@@ -241,10 +243,10 @@ export const landing: Landing = {
       where: 'Amsterdam, Netherlands',
       when: 'Feb 2019 → Nov 2021',
       role: 'Cloud Engineer, central platform team',
-      title: 'Six weeks inside each team',
+      title: 'Six-week internships inside dev teams',
       summary:
-        'In the cloud enablement team we logged, monitored and governed 70 AWS accounts. I embedded with four development teams to learn their pain, then built fixes every team could reuse.',
-      cover: 'logging at half the old bill',
+        'In the cloud enablement team we governed, monitored and secured 70 AWS accounts. I embedded with four development teams to learn their pains, then built solutions every team could reuse.',
+      cover: 'Cloud enablement for dev teams',
       lines: [
         { section: 'Enablement', text: 'In 2019 I joined albelli in Amsterdam, in the cloud enablement team that offered core services to 8 development teams across an AWS Organization of 70 accounts.', note: 'first job in Amsterdam' },
         { text: 'To understand their pain, I did six-week internships inside each of 4 development teams. After each one I went back to the enablement team, built the solution and made it reusable for the other teams.', note: '4 teams × 6 weeks' },
@@ -282,7 +284,7 @@ export const landing: Landing = {
       title: 'My technical academy',
       summary:
         'Almost six years on large systems, growing from software engineer to DevOps tech lead for HERE Technologies.',
-      cover: '−25% infra cost on Fargate and 70% faster deployments',
+      cover: 'Engineering growth and DevOps practices',
       lines: [
         { section: 'HERE Technologies · DevOps Engineer · 2014–2019', text: 'PSL was my technical academy. For almost six years I worked with other engineers on large systems.', note: '[who taught you most?]' },
         { text: 'I was the DevOps tech lead for a team of 4, embedded with the development teams of HERE Technologies.' },
@@ -304,6 +306,7 @@ export const landing: Landing = {
       title: 'Java, Oracle and a first small team',
       summary:
         'A Java developer at an insurance company. I redesigned a medical-evaluation application and managed a small outsourced team.',
+      cover: 'How to handle stress with composure',
       lines: [
         { text: 'My career started in 2010 at SURA, an insurance company in Medellín, first as an intern and then on a permanent contract, as a Java developer on Oracle and PL/SQL.', note: 'where it all started' },
         { text: 'Java, JSP, HTML, Oracle 11g PL/SQL, web services and Maven. I redesigned a medical-evaluation application, gathering the requirements with its end users.' },
@@ -317,8 +320,8 @@ export const landing: Landing = {
     { text: 'I work agent-first: I use Claude, Codex, Copilot and opencode, and I am building an agent-driven software factory for my platform work. It speeds up delivery; I check what it produces.', note: 'I still read every diff' },
     { text: 'I work in English or Spanish, with Scrum or Kanban teams.' },
   ],
-  toolingHeading: 'Tools I reach for',
-  toolingIntro: 'Not a wall of logos. A map of what I use and how the pieces connect.',
+  toolingHeading: 'Tools I work with',
+  toolingIntro: 'Throughout my career, I have used a variety of tools and technologies to build and manage cloud-native applications.',
   toolingNote: 'pick a constellation',
   toolingCenter: 'platform',
   // Every tool here is confirmed in cv-builder (docs/FACTS.md and the CV skills rows).
@@ -344,14 +347,14 @@ export const landing: Landing = {
     { from: 'security', to: 'aws', via: 'SCPs, Control Tower' },
   ],
   offHeading: 'Off the clock',
-  offIntro: 'Not a list of hobbies. A few true things, with numbers.',
-  offNote: 'numbers in [brackets] are mine to fill',
+  offIntro: 'To keep sanity, I try to balance work with personal pursuits',
+  offNote: '',
   off: [
-    { label: 'Reading', stat: '365 hours a year', text: 'I read at least an hour every day: mostly literature and fiction, some essays.', note: 'now reading: [book]' },
-    { label: 'Tennis', stat: '[X] tournaments a summer', text: 'I play as many tournaments as I can each summer, to test my winter training.', note: 'best result: [round]' },
-    { label: 'Writing', stat: '[X] short stories', text: "I write short fiction in Spanish, and explain cloud to people who aren't engineers.", note: '→ read them in Ficción', href: '/ficcion/' },
-    { label: 'Travel', stat: '[X] countries, [Y] cities', text: 'From Medellín to Amsterdam, and counting the places in between.', note: 'favourite so far: [city]' },
-    { label: 'Weekends away', stat: '[10+] trips a year', text: 'At least [ten] weekend getaways a year. Europe is small if you take the train.', note: 'last one: [place]' },
+    { label: 'Reading', stat: '~20 books a year', text: 'My morning ritual consists of a cup of coffee and an hour of reading before starting the day: mostly literature and fiction, some essays.', note: 'now reading: Soldados de Salamina - Javier Cercas' },
+    { label: 'Tennis', stat: 'Amateur level competition', text: 'I play as many tournaments as I can each summer, to test my winter training.', note: 'KNLTB rating: 5.4' },
+    { label: 'Writing', stat: '', text: "I write short fiction in Spanish in this blog, and about technology on memfida.com", note: '→ read them in Ficción', href: '/ficcion/' },
+    { label: 'Travel', stat: '32 countries / 385 cities', text: 'From Medellín to Amsterdam, and counting the places in between.', note: 'favourite so far: Iceland' },
+    { label: 'Geek stuff', stat: 'AI Agents, Cloud', text: 'Experimenting with AI agents and building ideas.', note: 'last one: local-first apps', href: 'https://github.com/avallecillac/especulati' },
   ],
   contactHeading: ["Tell me what you're ", 'building.'],
   contactText: 'I reply by email or LinkedIn, in English or Spanish.',
