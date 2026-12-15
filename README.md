@@ -1,7 +1,7 @@
 # nazayuwe.com
 
 Personal site of Alejandro Vallecilla. Built with [Astro](https://astro.build), written in
-Markdown, deployed to GitHub Pages.
+Markdown, deployed to Cloudflare.
 
 ## Writing a post
 
@@ -24,7 +24,7 @@ Markdown, deployed to GitHub Pages.
    Write here.
    ```
 
-3. Commit and push to `master`. GitHub Actions builds and deploys it.
+3. Commit and push to `master`. Cloudflare builds and deploys it.
 
 ### Frontmatter reference
 
@@ -148,7 +148,20 @@ Two things not done, deliberately:
 
 ## Deployment
 
-Pushing to `master` triggers `.github/workflows/deploy.yml`, which builds the site and
-publishes it to GitHub Pages. `public/CNAME` keeps the custom domain attached on every deploy.
+Cloudflare Workers (static assets), connected to this repository, so every push to `master`
+builds and deploys:
 
-Old Jekyll permalinks are redirected in `astro.config.mjs` so existing links keep working.
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Node version | 24 (`.node-version`) |
+
+`wrangler.jsonc` declares `./dist` as the assets directory. It has to exist: without it,
+`wrangler deploy` tries to add the Cloudflare adapter and rebuilds, which breaks image
+optimization. `public/_headers` sets the security headers and the immutable cache for
+hashed assets. `nazayuwe.com` is a custom domain on the `nazayuwe-com` Worker.
+
+Manual deploy: `npm run deploy` (needs `npx wrangler login` once).
+
+Old Jekyll permalinks are kept alive as literal `.html` files in `public/`.

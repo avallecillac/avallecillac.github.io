@@ -1,0 +1,18 @@
+{
+  // Cloudflare Workers, static assets only. The site is fully static, so there
+  // is no Worker entry point: no `main`, just the directory `astro build`
+  // writes to.
+  //
+  //   npm run deploy
+  //
+  // This file has to exist. Without it, `wrangler deploy` sees an Astro project
+  // with no adapter, runs `astro add cloudflare` on its own, and rebuilds. That
+  // second build hands image optimization to the runtime `/_image` endpoint and
+  // throws away the prerendered .webp files. Declaring `assets` here stops that.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nazayuwe-com",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
